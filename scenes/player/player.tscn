@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://bdccvvxxi7kc7"]
+
+[ext_resource type="Script" uid="uid://bxgta37tw0ehf" path="res://assets/spoon/player.gd" id="1_gmlin"]
+[ext_resource type="Texture2D" uid="uid://c848tk8yo6p14" path="res://assets/spoon/SpoonBigHead.png" id="2_lvxji"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_54q7f"]
+radius = 48.0
+height = 706.0
+
+[node name="player" type="CharacterBody2D" unique_id=1783237340]
+script = ExtResource("1_gmlin")
+move_threshold = 7.0
+walk_tilt_deg = 8.0
+walk_squash = 0.05
+
+[node name="spoon_front" type="Sprite2D" parent="." unique_id=1074301061]
+texture = ExtResource("2_lvxji")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1273379760]
+shape = SubResource("CapsuleShape2D_54q7f")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1440336890]
+zoom = Vector2(0.28, 0.28)
