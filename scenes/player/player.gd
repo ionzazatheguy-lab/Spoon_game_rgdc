@@ -2,9 +2,9 @@ extends CharacterBody2D
 
 @onready var spoon_front: Sprite2D = $spoon_front
 
-
+@export var stats:PlayerStats
 # ---------------------------------------------------------------- movement
-@export var max_speed: float = 220.0
+var max_speed: float
 @export var acceleration: float = 1600.0
 @export var friction: float = 1400.0
 @export var turn_boost: float = 2.0  # extra acceleration when reversing direction
@@ -29,9 +29,13 @@ var _base_rot := {}
 var _tween: Tween
 var _moving := false
 var _state := &"idle"
-
+# --------------------------------------------------------------- stats
+var sugar_holding_capacity:int 
+var speed_multiplier:float = 1
 
 func _ready() -> void:
+	max_speed =  stats.move_speed
+	sugar_holding_capacity = stats.holding_capacity
 	_sprites.append(spoon_front)
 	#_sprites.append(spoon_back)
 	for s in _sprites:
@@ -48,7 +52,7 @@ func _physics_process(delta: float) -> void:
 		# Snappier direction changes: stronger acceleration when input opposes current velocity
 		if velocity.dot(input_dir) < 0.0:
 			accel *= turn_boost
-		velocity = velocity.move_toward(input_dir * max_speed, accel * delta)
+		velocity = velocity.move_toward(input_dir * max_speed * speed_multiplier, accel * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 

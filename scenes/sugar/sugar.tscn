@@ -1,32 +1,50 @@
 [gd_scene format=3 uid="uid://c4drbyjv0q5p0"]
 
 [ext_resource type="Script" uid="uid://dor3ky3r5xt1q" path="res://scenes/sugar/sugar.gd" id="1_pxqv2"]
-[ext_resource type="Texture2D" uid="uid://didpsyy8dk8aq" path="res://icon.svg" id="2_ampp3"]
+[ext_resource type="Texture2D" uid="uid://ci1xuhp6i7ot4" path="res://assets/sugar/SugarCube.png" id="2_pxqv2"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_54q7f"]
-size = Vector2(126, 126)
+[sub_resource type="CircleShape2D" id="CircleShape2D_g786d"]
+radius = 70.00714
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_54q7f"]
 radius = 190.37857
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_pxqv2"]
+radius = 638.0
+
 [node name="sugar" type="CharacterBody2D" unique_id=1687431006 groups=["sugar_cubes"]]
-modulate = Color(1, 0, 0, 1)
-self_modulate = Color(1, 0, 0, 1)
 collision_layer = 2
 collision_mask = 2
 script = ExtResource("1_pxqv2")
+separation_radius = 100.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2124439135]
-texture = ExtResource("2_ampp3")
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2_pxqv2")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=914024584]
-position = Vector2(0, -1)
-shape = SubResource("RectangleShape2D_54q7f")
+position = Vector2(3, -13)
+shape = SubResource("CircleShape2D_g786d")
+debug_color = Color(0, 0, 0, 0.41960785)
 
 [node name="seperation_area" type="Area2D" parent="." unique_id=1468603594]
-collision_layer = 2
-collision_mask = 2
+collision_layer = 3
+collision_mask = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="seperation_area" unique_id=1529379881]
 position = Vector2(-1, 0)
 shape = SubResource("CircleShape2D_54q7f")
+debug_color = Color(0.66583806, 0.5119823, 5.7756904e-07, 0.41960785)
+
+[node name="interaction_area" type="Area2D" parent="." unique_id=1466339712]
+collision_layer = 3
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="interaction_area" unique_id=1067312222]
+visible = false
+position = Vector2(-1, 0)
+shape = SubResource("CircleShape2D_pxqv2")
+debug_color = Color(0.8246773, 0.0016387558, 0.95789987, 0.41960785)
+
+[connection signal="body_entered" from="seperation_area" to="." method="_on_seperation_area_body_entered"]
+[connection signal="body_entered" from="interaction_area" to="." method="_on_interaction_area_body_entered"]

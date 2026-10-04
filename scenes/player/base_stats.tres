@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PlayerStats" format=3 uid="uid://8ol2h83fd2b5"]
+
+[ext_resource type="Script" uid="uid://da0qycufo4rrb" path="res://scenes/player/upgrade_system/player_stats.gd" id="1_fypsh"]
+
+[resource]
+script = ExtResource("1_fypsh")
+move_speed = 400.0
+holding_capacity = 2
+metadata/_custom_type_script = "uid://da0qycufo4rrb"
