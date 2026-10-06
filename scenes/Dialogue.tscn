@@ -1,0 +1,100 @@
+[gd_scene format=3 uid="uid://57s6ndepfpq0"]
+
+[ext_resource type="Theme" uid="uid://cshg3sgf0xxq" path="res://Resources/main_theme.tres" id="1_0ispr"]
+[ext_resource type="Script" uid="uid://dv1y7js0ctr52" path="res://Scripts/dialogue.gd" id="1_5face"]
+[ext_resource type="AudioStream" uid="uid://chmqfqypgtv7r" path="res://Scripts/talking_synth.ogg" id="3_cfanh"]
+[ext_resource type="Texture2D" uid="uid://cu0nm4stdsjpb" path="res://assets/pond/PondBackUp5.png" id="5_7f5y4"]
+[ext_resource type="Texture2D" uid="uid://d4mvgav080umt" path="res://Scripts/container.png" id="5_326pc"]
+
+[node name="Dialog" type="Control" unique_id=1292115522]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_0ispr")
+script = ExtResource("1_5face")
+
+[node name="ActionButtonsVBoxContainer" type="VBoxContainer" parent="." unique_id=1899547267]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.76900005
+anchor_top = 0.611
+anchor_right = 0.9620001
+anchor_bottom = 0.711
+offset_left = -0.32006836
+offset_top = 0.07998657
+offset_right = 248.6399
+offset_bottom = 72.07999
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.5, 0.5)
+theme = ExtResource("1_0ispr")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=585452952]
+unique_name_in_owner = true
+stream = ExtResource("3_cfanh")
+volume_db = -8.044
+
+[node name="Body" type="TextureRect" parent="." unique_id=689616154]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 504.0
+offset_right = -432.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("5_7f5y4")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+metadata/_edit_group_ = true
+
+[node name="Expression" type="TextureRect" parent="Body" unique_id=1535864517]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -5.0
+offset_right = 10.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="NinePatchRect" type="NinePatchRect" parent="." unique_id=1443638555]
+z_index = -1
+layout_mode = 0
+offset_left = 1.0000153
+offset_top = 520.0
+offset_right = 334.4286
+offset_bottom = 600.0
+scale = Vector2(7, 7)
+texture = ExtResource("5_326pc")
+region_rect = Rect2(4, 4, 7, 6)
+patch_margin_left = 2
+patch_margin_top = 2
+patch_margin_right = 2
+patch_margin_bottom = 4
+metadata/_edit_group_ = true
+
+[node name="Label" type="Label" parent="." unique_id=304790615]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 204.0
+offset_top = 626.0
+offset_right = 1196.0
+offset_bottom = 770.0
+horizontal_alignment = 1
+vertical_alignment = 1
