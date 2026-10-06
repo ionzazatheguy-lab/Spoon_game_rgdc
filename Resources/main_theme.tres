@@ -1,37 +1,27 @@
 [gd_resource type="Theme" format=3 uid="uid://cshg3sgf0xxq"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7ygoy"]
-bg_color = Color(0, 0, 0, 1)
-border_width_left = 10
-border_width_top = 10
-border_width_right = 10
-border_width_bottom = 10
-border_color = Color(0.86526644, 0.7592443, 0.30983818, 1)
+[ext_resource type="Texture2D" uid="uid://qn2nq2sh0dvo" path="res://assets/ButtonHovering.png" id="1_7ygoy"]
+[ext_resource type="Texture2D" uid="uid://4slfwbwrlqpx" path="res://Scripts/DialogButton.png" id="1_rpoj5"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b4loo"]
-bg_color = Color(0.2864139, 0.19033813, 0.3138809, 1)
-border_width_left = 10
-border_width_top = 10
-border_width_right = 10
-border_width_bottom = 10
-border_color = Color(0.98795444, 0.9635578, 0.8645297, 1)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rpoj5"]
+texture = ExtResource("1_7ygoy")
+expand_margin_left = 20.0
+expand_margin_top = 75.0
+expand_margin_bottom = 75.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_himwy"]
-bg_color = Color(0.13725491, 0.08235294, 0.15294118, 1)
-border_width_left = 10
-border_width_top = 10
-border_width_right = 10
-border_width_bottom = 10
-border_color = Color(0.96862745, 0.90588236, 0.65882355, 1)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_b4loo"]
+texture = ExtResource("1_rpoj5")
+expand_margin_left = 20.0
+expand_margin_top = 75.0
+expand_margin_bottom = 75.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0ispr"]
 
 [resource]
 default_font_size = 48
-Button/styles/disabled = SubResource("StyleBoxFlat_7ygoy")
-Button/styles/hover = SubResource("StyleBoxFlat_b4loo")
-Button/styles/normal = SubResource("StyleBoxFlat_himwy")
-Button/styles/pressed = SubResource("StyleBoxFlat_himwy")
+Button/font_sizes/font_size = 75
+Button/styles/hover = SubResource("StyleBoxTexture_rpoj5")
+Button/styles/normal = SubResource("StyleBoxTexture_b4loo")
 HSeparator/constants/separation = 50
 RichTextLabel/colors/default_color = Color(1, 1, 1, 1)
 RichTextLabel/styles/normal = SubResource("StyleBoxTexture_0ispr")

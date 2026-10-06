@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://cu0nm4stdsjpb" path="res://assets/pond/PondBackUp5.png" id="4_y3j0m"]
 [ext_resource type="Script" uid="uid://csdvm53u1kv2y" path="res://Scripts/dialogue_choice.gd" id="5_b5spy"]
 [ext_resource type="PackedScene" uid="uid://57s6ndepfpq0" path="res://scenes/Dialogue.tscn" id="5_y3j0m"]
+[ext_resource type="Texture2D" uid="uid://n72qj020gq18" path="res://PondBackUp5Dialogue.png" id="6_mw25s"]
 
 [sub_resource type="Resource" id="Resource_rpoj5"]
 script = ExtResource("5_b5spy")
@@ -20,7 +21,7 @@ metadata/_custom_type_script = "uid://csdvm53u1kv2y"
 [sub_resource type="Resource" id="Resource_lq07f"]
 script = ExtResource("4_kk2rg")
 choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_rpoj5")])
-character = ExtResource("4_y3j0m")
+character = ExtResource("6_mw25s")
 text = "hi"
 metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
 
@@ -34,7 +35,7 @@ metadata/_custom_type_script = "uid://csdvm53u1kv2y"
 [sub_resource type="Resource" id="Resource_utbpp"]
 script = ExtResource("4_kk2rg")
 choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_mw25s")])
-character = ExtResource("4_y3j0m")
+character = ExtResource("6_mw25s")
 text = "Hi"
 metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
 
