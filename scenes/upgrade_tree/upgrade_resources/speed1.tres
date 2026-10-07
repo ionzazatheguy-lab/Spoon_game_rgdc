@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://bpdlefupl3tk7"]
+
+[ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_05h6g"]
+
+[resource]
+script = ExtResource("1_05h6g")
+id = "speed_tier_1"
+title = "SPEED 1"
+increment_value = 100.0
+resource_costs = {
+"gold": 5
+}
+metadata/_custom_type_script = "uid://xvwmocnbawp6"

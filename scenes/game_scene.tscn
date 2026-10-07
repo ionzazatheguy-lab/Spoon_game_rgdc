@@ -2,56 +2,36 @@
 
 [ext_resource type="PackedScene" uid="uid://bdccvvxxi7kc7" path="res://scenes/player/player.tscn" id="1_w5aja"]
 [ext_resource type="PackedScene" uid="uid://c4drbyjv0q5p0" path="res://scenes/sugar/sugar.tscn" id="2_ycayy"]
-[ext_resource type="Texture2D" uid="uid://cu47amjdet84v" path="res://assets/pond/PondBackUp5ClosedMouth.png" id="3_bw6k5"]
-[ext_resource type="Texture2D" uid="uid://cu0nm4stdsjpb" path="res://assets/pond/PondBackUp5.png" id="4_y3j0m"]
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_ytjxm"]
-animations = [{
-"frames": [],
-"loop": 1,
-"name": &"default",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("3_bw6k5")
-}, {
-"duration": 1.0,
-"texture": ExtResource("4_y3j0m")
-}],
-"loop": 0,
-"name": &"pond_animation",
-"speed": 5.0
-}]
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_54q7f"]
-radius = 2362.6404
+[ext_resource type="PackedScene" uid="uid://pdduf8mi4mnx" path="res://scenes/pond/pond.tscn" id="3_ycayy"]
+[ext_resource type="PackedScene" uid="uid://cjxefjdpdu74e" path="res://scenes/upgrade_tree/upgrade_tree.tscn" id="4_bw6k5"]
 
 [node name="game_scene" type="Node2D" unique_id=435620856]
 
-[node name="player" parent="." unique_id=1783237340 instance=ExtResource("1_w5aja")]
-z_index = 1
-friction = 1000.0
-
-[node name="sugar" parent="." unique_id=1687431006 instance=ExtResource("2_ycayy")]
-position = Vector2(687, -364)
-
-[node name="sugar2" parent="." unique_id=1425745333 instance=ExtResource("2_ycayy")]
-position = Vector2(907, 190)
-
-[node name="sugar3" parent="." unique_id=1412112395 instance=ExtResource("2_ycayy")]
-position = Vector2(540, 206)
-
-[node name="pond" type="Area2D" parent="." unique_id=1624306363]
+[node name="pond" parent="." unique_id=1924616649 instance=ExtResource("3_ycayy")]
 position = Vector2(-20, 61)
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="pond" unique_id=444968417]
-sprite_frames = SubResource("SpriteFrames_ytjxm")
-animation = &"pond_animation"
-frame = 1
-frame_progress = 1.0
+[node name="player" parent="." unique_id=1783237340 instance=ExtResource("1_w5aja")]
+z_index = 1
+position = Vector2(3929, -229)
+friction = 1000.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="pond" unique_id=1374693969]
-position = Vector2(-61, 54)
-shape = SubResource("CircleShape2D_54q7f")
-debug_color = Color(0.9586449, 0, 0.5286592, 0.41960785)
+[node name="Upgrade_tree" parent="player" unique_id=527253325 instance=ExtResource("4_bw6k5")]
+offset_left = -994.0
+offset_top = -72.0
+offset_right = -994.0
+offset_bottom = -72.0
+
+[node name="sugar" parent="." unique_id=1687431006 instance=ExtResource("2_ycayy")]
+position = Vector2(3244, -626)
+
+[node name="sugar2" parent="." unique_id=1425745333 instance=ExtResource("2_ycayy")]
+position = Vector2(3464, -72)
+
+[node name="sugar3" parent="." unique_id=1412112395 instance=ExtResource("2_ycayy")]
+position = Vector2(3097, -56)
+
+[node name="sugar4" parent="." unique_id=939939178 instance=ExtResource("2_ycayy")]
+position = Vector2(3242, -340)
+
+[node name="sugar5" parent="." unique_id=1918452885 instance=ExtResource("2_ycayy")]
+position = Vector2(2875, -423)

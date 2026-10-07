@@ -4,7 +4,7 @@ extends CharacterBody2D
 
 @export var stats:PlayerStats
 # ---------------------------------------------------------------- movement
-var max_speed: float
+# var stats.move_speed: float
 @export var acceleration: float = 1600.0
 @export var friction: float = 1400.0
 @export var turn_boost: float = 2.0  # extra acceleration when reversing direction
@@ -34,8 +34,18 @@ var sugar_holding_capacity:int
 var speed_multiplier:float = 1
 
 func _ready() -> void:
-	max_speed =  stats.move_speed
-	sugar_holding_capacity = stats.holding_capacity
+	
+	if stats == null:
+		stats = PlayerStats.new()
+		
+	# Connect signal to print/debug speed changes
+	stats.stats_changed.connect(_on_stats_changed)
+
+	# Register the EXACT resource instance with the Autoload
+	UpgradeManager.register_player_stats(stats)
+	
+	
+	
 	_sprites.append(spoon_front)
 	#_sprites.append(spoon_back)
 	for s in _sprites:
@@ -45,6 +55,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	
+	
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
 	if input_dir != Vector2.ZERO:
@@ -52,13 +64,15 @@ func _physics_process(delta: float) -> void:
 		# Snappier direction changes: stronger acceleration when input opposes current velocity
 		if velocity.dot(input_dir) < 0.0:
 			accel *= turn_boost
-		velocity = velocity.move_toward(input_dir * max_speed * speed_multiplier, accel * delta)
+		velocity = velocity.move_toward(input_dir * stats.move_speed * speed_multiplier, accel * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 
 	move_and_slide()
 	_update_animation()
 
+func _on_stats_changed() -> void:
+	print("Updated Move Speed: ", stats.move_speed)
 
 # ------------------------------------------------------- animation control
 
@@ -74,7 +88,7 @@ func _update_animation() -> void:
 			_settle()
 	# Walk faster/slower with actual speed
 	if _state == &"walk" and _tween and _tween.is_valid():
-		_tween.set_speed_scale(clampf(speed / max_speed, 0.6, 1.0))
+		_tween.set_speed_scale(clampf(speed / stats.move_speed, 0.6, 1.0))
 
 
 ## One-shot "juice" (pickup, spawn, hit). Resumes idle/walk afterwards.
