@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vhpi2dvq1b11"
-path="res://.godot/imported/ButtonHover.png-f00398bf771de329950a538c8678dd7f.ctex"
+uid="uid://qrfmwfb41gj6"
+path="res://.godot/imported/PondTest.png-edcf76dde4b4d405b35b890cc52014c9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ButtonHover.png"
-dest_files=["res://.godot/imported/ButtonHover.png-f00398bf771de329950a538c8678dd7f.ctex"]
+source_file="res://assets/pond/PondTest.png"
+dest_files=["res://.godot/imported/PondTest.png-edcf76dde4b4d405b35b890cc52014c9.ctex"]
 
 [params]
 

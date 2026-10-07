@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6uvbidvqh5n0"
-path="res://.godot/imported/DialogBox.png-e18d35f78856a1cf4d15ba12dd3d7d71.ctex"
+uid="uid://vhpi2dvq1b11"
+path="res://.godot/imported/ButtonHover.png-77728e2160a0a781b7c0fa71732142a2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://DialogBox.png"
-dest_files=["res://.godot/imported/DialogBox.png-e18d35f78856a1cf4d15ba12dd3d7d71.ctex"]
+source_file="res://assets/pond/ButtonHover.png"
+dest_files=["res://.godot/imported/ButtonHover.png-77728e2160a0a781b7c0fa71732142a2.ctex"]
 
 [params]
 

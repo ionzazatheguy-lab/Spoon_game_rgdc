@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://n72qj020gq18"
-path="res://.godot/imported/PondBackUp5Dialogue.png-edca6a630fe1630c7add73aa6da6989d.ctex"
+uid="uid://4877p86lgkln"
+path="res://.godot/imported/PondBackUp5DialogueBox.png-39d184002daf314e849eeb17fc2ebb34.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://PondBackUp5Dialogue.png"
-dest_files=["res://.godot/imported/PondBackUp5Dialogue.png-edca6a630fe1630c7add73aa6da6989d.ctex"]
+source_file="res://assets/pond/PondBackUp5DialogueBox.png"
+dest_files=["res://.godot/imported/PondBackUp5DialogueBox.png-39d184002daf314e849eeb17fc2ebb34.ctex"]
 
 [params]
 

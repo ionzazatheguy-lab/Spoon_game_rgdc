@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d4mvgav080umt"
-path="res://.godot/imported/container.png-5650a93bbfbaae6ccbd203e4541b43a2.ctex"
+uid="uid://6uvbidvqh5n0"
+path="res://.godot/imported/DialogBox.png-50aeb08d649403a79aa0dc580cf3261a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Scripts/container.png"
-dest_files=["res://.godot/imported/container.png-5650a93bbfbaae6ccbd203e4541b43a2.ctex"]
+source_file="res://assets/pond/DialogBox.png"
+dest_files=["res://.godot/imported/DialogBox.png-50aeb08d649403a79aa0dc580cf3261a.ctex"]
 
 [params]
 

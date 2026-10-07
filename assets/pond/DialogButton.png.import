@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4slfwbwrlqpx"
-path="res://.godot/imported/DialogButton.png-4442e2c223ccc62cd91ba3ca22d2918e.ctex"
+path="res://.godot/imported/DialogButton.png-db5192d361907b687aaa1c3107211da7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Scripts/DialogButton.png"
-dest_files=["res://.godot/imported/DialogButton.png-4442e2c223ccc62cd91ba3ca22d2918e.ctex"]
+source_file="res://assets/pond/DialogButton.png"
+dest_files=["res://.godot/imported/DialogButton.png-db5192d361907b687aaa1c3107211da7.ctex"]
 
 [params]
 
