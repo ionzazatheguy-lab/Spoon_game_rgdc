@@ -1,0 +1,28 @@
+[gd_resource type="Theme" format=3 uid="uid://cshg3sgf0xxq"]
+
+[ext_resource type="Texture2D" uid="uid://qn2nq2sh0dvo" path="res://assets/ButtonHovering.png" id="1_7ygoy"]
+[ext_resource type="Texture2D" uid="uid://4slfwbwrlqpx" path="res://Scripts/DialogButton.png" id="1_rpoj5"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rpoj5"]
+texture = ExtResource("1_7ygoy")
+expand_margin_left = 20.0
+expand_margin_top = 75.0
+expand_margin_bottom = 75.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_b4loo"]
+texture = ExtResource("1_rpoj5")
+expand_margin_left = 20.0
+expand_margin_top = 75.0
+expand_margin_bottom = 75.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0ispr"]
+
+[resource]
+default_font_size = 48
+Button/font_sizes/font_size = 75
+Button/styles/hover = SubResource("StyleBoxTexture_rpoj5")
+Button/styles/normal = SubResource("StyleBoxTexture_b4loo")
+HSeparator/constants/separation = 50
+RichTextLabel/colors/default_color = Color(1, 1, 1, 1)
+RichTextLabel/styles/normal = SubResource("StyleBoxTexture_0ispr")
+VBoxContainer/constants/separation = 21
