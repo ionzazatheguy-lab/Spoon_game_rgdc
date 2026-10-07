@@ -9,8 +9,8 @@ radius = 70.00714
 [sub_resource type="CircleShape2D" id="CircleShape2D_54q7f"]
 radius = 190.37857
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_pxqv2"]
-radius = 638.0
+[sub_resource type="CircleShape2D" id="CircleShape2D_ytjxm"]
+radius = 766.78357
 
 [node name="sugar" type="CharacterBody2D" unique_id=1687431006 groups=["sugar_cubes"]]
 collision_layer = 2
@@ -36,15 +36,11 @@ position = Vector2(-1, 0)
 shape = SubResource("CircleShape2D_54q7f")
 debug_color = Color(0.66583806, 0.5119823, 5.7756904e-07, 0.41960785)
 
-[node name="interaction_area" type="Area2D" parent="." unique_id=1466339712]
-collision_layer = 3
-collision_mask = 3
+[node name="interaction_area" type="Area2D" parent="." unique_id=1474596154]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="interaction_area" unique_id=1067312222]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="interaction_area" unique_id=2065787594]
 visible = false
-position = Vector2(-1, 0)
-shape = SubResource("CircleShape2D_pxqv2")
-debug_color = Color(0.8246773, 0.0016387558, 0.95789987, 0.41960785)
+shape = SubResource("CircleShape2D_ytjxm")
 
 [connection signal="body_entered" from="seperation_area" to="." method="_on_seperation_area_body_entered"]
 [connection signal="body_entered" from="interaction_area" to="." method="_on_interaction_area_body_entered"]
