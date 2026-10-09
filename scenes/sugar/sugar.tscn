@@ -2,6 +2,35 @@
 
 [ext_resource type="Script" uid="uid://dor3ky3r5xt1q" path="res://scenes/sugar/sugar.gd" id="1_pxqv2"]
 [ext_resource type="Texture2D" uid="uid://ci1xuhp6i7ot4" path="res://assets/sugar/SugarCube.png" id="2_pxqv2"]
+[ext_resource type="Texture2D" uid="uid://c6h4llmxplden" path="res://assets/sugar/SugarCubeSad.png" id="2_wplkv"]
+[ext_resource type="Texture2D" uid="uid://c2c8f5iyrctun" path="res://assets/sugar/SugarCubesSCARY.png" id="4_bva4r"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_sugar"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_wplkv")
+}],
+"loop": 1,
+"name": &"carried",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_pxqv2")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_bva4r")
+}],
+"loop": 1,
+"name": &"scared",
+"speed": 10.0
+}]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_g786d"]
 radius = 70.00714
@@ -9,18 +38,17 @@ radius = 70.00714
 [sub_resource type="CircleShape2D" id="CircleShape2D_54q7f"]
 radius = 190.37857
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_pxqv2"]
-radius = 638.0
-
 [node name="sugar" type="CharacterBody2D" unique_id=1687431006 groups=["sugar_cubes"]]
 collision_layer = 2
 collision_mask = 2
 script = ExtResource("1_pxqv2")
 separation_radius = 100.0
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2124439135]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2124439135]
 scale = Vector2(0.75, 0.75)
-texture = ExtResource("2_pxqv2")
+sprite_frames = SubResource("SpriteFrames_sugar")
+animation = &"carried"
+autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=914024584]
 position = Vector2(3, -13)
@@ -35,16 +63,3 @@ collision_mask = 3
 position = Vector2(-1, 0)
 shape = SubResource("CircleShape2D_54q7f")
 debug_color = Color(0.66583806, 0.5119823, 5.7756904e-07, 0.41960785)
-
-[node name="interaction_area" type="Area2D" parent="." unique_id=1466339712]
-collision_layer = 3
-collision_mask = 3
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="interaction_area" unique_id=1067312222]
-visible = false
-position = Vector2(-1, 0)
-shape = SubResource("CircleShape2D_pxqv2")
-debug_color = Color(0.8246773, 0.0016387558, 0.95789987, 0.41960785)
-
-[connection signal="body_entered" from="seperation_area" to="." method="_on_seperation_area_body_entered"]
-[connection signal="body_entered" from="interaction_area" to="." method="_on_interaction_area_body_entered"]

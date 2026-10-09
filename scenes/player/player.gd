@@ -33,18 +33,90 @@ var _state := &"idle"
 var sugar_holding_capacity:int 
 var speed_multiplier:float = 1
 
+# --------------------------------------------------------------- picking up sugar
+@export_group("Sugar pickup")
+@export var pickup_range := 220.0        # max distance from the spoon's body to a cube
+@export var spoon_half_length := 300.0   # the spoon's body is a vertical line this long (x2)
+var _highlighted: Node = null
+
 func _ready() -> void:
-	max_speed =  stats.move_speed
-	sugar_holding_capacity = stats.holding_capacity
+	stats = stats.duplicate()
+	UpgradeManager.player_stats = stats
+	UpgradeManager.upgrade_unlocked.connect(_refresh_stats)
+	_refresh_stats()
 	_sprites.append(spoon_front)
-	#_sprites.append(spoon_back)
 	for s in _sprites:
 		_base_scale[s] = s.scale
 		_base_rot[s] = s.rotation
 	_start_idle()
 
+func _refresh_stats(_upgrade: UpgradeResource = null) -> void:
+	max_speed = stats.move_speed
+	sugar_holding_capacity = stats.holding_capacity
+
+
+## Closest point on the spoon's body (a line) to a world position.
+func spoon_closest_point(point: Vector2) -> Vector2:
+	var axis := Vector2.UP.rotated(spoon_front.rotation) * spoon_half_length
+	return Geometry2D.get_closest_point_to_segment(point, global_position - axis, global_position + axis)
+
+
+## E: feed the pond if standing at its mouth, otherwise pick up the closest cube.
+func _interact() -> void:
+	var dialog := get_tree().get_first_node_in_group("dialog")
+	if dialog != null and dialog.visible:
+		return
+	var pond := get_tree().get_first_node_in_group("pond")
+	if pond != null and pond.try_feed(self):
+		return
+	var save_point := get_tree().get_first_node_in_group("save_point")
+	if save_point != null and save_point.try_save(self):
+		return
+	if carried_cubes().size() >= sugar_holding_capacity:
+		print("Spoon is full!")
+		return
+	var cube := _nearest_pickable()
+	if cube != null:
+		cube.pick_up(self)
+
+
+func _nearest_pickable() -> Node:
+	var best: Node = null
+	var best_d := pickup_range
+	for c in get_tree().get_nodes_in_group("sugar_cubes"):
+		if c.is_following:
+			continue
+		var d: float = c.global_position.distance_to(spoon_closest_point(c.global_position))
+		if d <= best_d:
+			best = c
+			best_d = d
+	return best
+
+
+## Lights up the cube that E would grab right now.
+func _update_pickup_highlight() -> void:
+	var want: Node = null
+	if carried_cubes().size() < sugar_holding_capacity:
+		want = _nearest_pickable()
+	if want == _highlighted:
+		return
+	if is_instance_valid(_highlighted):
+		_highlighted.set_highlight(false)
+	_highlighted = want
+	if _highlighted != null:
+		_highlighted.set_highlight(true)
+
+
+## Sugar cubes currently following the spoon.
+func carried_cubes() -> Array:
+	return get_tree().get_nodes_in_group("sugar_cubes").filter(
+		func(c): return c.is_following)
 
 func _physics_process(delta: float) -> void:
+	if Input.is_action_just_pressed("interact"):
+		_interact()
+	_update_pickup_highlight()
+
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
 	if input_dir != Vector2.ZERO:

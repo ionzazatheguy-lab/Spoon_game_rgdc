@@ -1,46 +1,106 @@
-# upgrade_manager.gd
-class_name upgrade_manager
+class_name UpgradeManagerScript
 extends Node
 
 signal upgrade_unlocked(upgrade: UpgradeResource)
+signal resources_changed
 
-@export var player_stats: PlayerStats
+const SAVE_PATH := "user://savegame.json"   # works on desktop AND in the itch.io web build
+const SAVE_VERSION := 1
 
-# Track unlocked IDs using a Dictionary or Set
+var player_stats: PlayerStats
 var unlocked_upgrade_ids: Dictionary = {}
+var resources: Dictionary = { "sugar": 0 }
+
+var _catalog: Dictionary = {}   # id -> UpgradeResource, filled by the upgrade tree
+
+
+func add_resource(res: String, amount: int) -> void:
+	resources[res] = resources.get(res, 0) + amount
+	resources_changed.emit()
+
 
 func is_unlocked(upgrade: UpgradeResource) -> bool:
 	return unlocked_upgrade_ids.has(upgrade.id)
 
+
 func can_unlock(upgrade: UpgradeResource, player_resources: Dictionary) -> bool:
 	if is_unlocked(upgrade):
 		return false
-		
-	# Check prerequisites
 	for prereq in upgrade.prerequisites:
 		if not is_unlocked(prereq):
 			return false
-			
-	# Check resource costs
 	for res in upgrade.resource_costs:
-		var required_amount = upgrade.resource_costs[res]
-		var current_amount = player_resources.get(res, 0)
-		if current_amount < required_amount:
+		if player_resources.get(res, 0) < upgrade.resource_costs[res]:
 			return false
-			
 	return true
 
+
 func purchase_upgrade(upgrade: UpgradeResource, player_resources: Dictionary) -> bool:
-	if not can_unlock(upgrade, player_resources):
+	if player_stats == null or not can_unlock(upgrade, player_resources):
 		return false
-		
-	# Deduct resources
 	for res in upgrade.resource_costs:
 		player_resources[res] -= upgrade.resource_costs[res]
-		
-	# Mark unlocked and apply stats
 	unlocked_upgrade_ids[upgrade.id] = true
 	player_stats.apply_upgrade(upgrade)
-	
 	upgrade_unlocked.emit(upgrade)
+	resources_changed.emit()
+	return true
+
+
+# ------------------------------------------------------------------ saving
+
+## The upgrade tree calls this so we can turn saved ids back into upgrades.
+func register_upgrades(list: Array[UpgradeResource]) -> void:
+	for u in list:
+		_catalog[u.id] = u
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+func save_game() -> bool:
+	var data := {
+		"version": SAVE_VERSION,
+		"resources": resources,
+		"upgrades": unlocked_upgrade_ids.keys(),   # keeps purchase order
+	}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		push_error("Save failed: %s" % error_string(FileAccess.get_open_error()))
+		return false
+	f.store_string(JSON.stringify(data, "\t"))
+	f.close()   # on the web, closing the file is what writes it to the browser's storage
+	return true
+
+
+## Call once at the start of the game, after the player and upgrade tree exist.
+func load_game() -> bool:
+	if not has_save():
+		return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return false
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_warning("Save file is damaged, starting fresh.")
+		return false
+
+	resources = { "sugar": 0 }
+	var saved_res: Dictionary = parsed.get("resources", {})
+	for k in saved_res:
+		resources[k] = int(saved_res[k])   # JSON stores numbers as floats
+
+	unlocked_upgrade_ids.clear()
+	for id in parsed.get("upgrades", []):
+		var u: UpgradeResource = _catalog.get(id)
+		if u == null:
+			push_warning("Saved upgrade '%s' no longer exists, skipping." % id)
+			continue
+		unlocked_upgrade_ids[u.id] = true
+		if player_stats != null:
+			player_stats.apply_upgrade(u)
+		upgrade_unlocked.emit(u)
+	resources_changed.emit()
 	return true
