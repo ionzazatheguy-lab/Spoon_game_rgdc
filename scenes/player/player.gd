@@ -4,7 +4,7 @@ extends CharacterBody2D
 
 @export var stats:PlayerStats
 # ---------------------------------------------------------------- movement
-# var stats.move_speed: float
+var max_speed: float
 @export var acceleration: float = 1600.0
 @export var friction: float = 1400.0
 @export var turn_boost: float = 2.0  # extra acceleration when reversing direction
@@ -33,30 +33,90 @@ var _state := &"idle"
 var sugar_holding_capacity:int 
 var speed_multiplier:float = 1
 
-func _ready() -> void:
-	
-	if stats == null:
-		stats = PlayerStats.new()
-		
-	# Connect signal to print/debug speed changes
-	stats.stats_changed.connect(_on_stats_changed)
+# --------------------------------------------------------------- picking up sugar
+@export_group("Sugar pickup")
+@export var pickup_range := 220.0        # max distance from the spoon's body to a cube
+@export var spoon_half_length := 300.0   # the spoon's body is a vertical line this long (x2)
+var _highlighted: Node = null
 
-	# Register the EXACT resource instance with the Autoload
-	UpgradeManager.register_player_stats(stats)
-	
-	
-	
+func _ready() -> void:
+	stats = stats.duplicate()
+	UpgradeManager.player_stats = stats
+	UpgradeManager.upgrade_unlocked.connect(_refresh_stats)
+	_refresh_stats()
 	_sprites.append(spoon_front)
-	#_sprites.append(spoon_back)
 	for s in _sprites:
 		_base_scale[s] = s.scale
 		_base_rot[s] = s.rotation
 	_start_idle()
 
+func _refresh_stats(_upgrade: UpgradeResource = null) -> void:
+	max_speed = stats.move_speed
+	sugar_holding_capacity = stats.holding_capacity
+
+
+## Closest point on the spoon's body (a line) to a world position.
+func spoon_closest_point(point: Vector2) -> Vector2:
+	var axis := Vector2.UP.rotated(spoon_front.rotation) * spoon_half_length
+	return Geometry2D.get_closest_point_to_segment(point, global_position - axis, global_position + axis)
+
+
+## E: feed the pond if standing at its mouth, otherwise pick up the closest cube.
+func _interact() -> void:
+	var dialog := get_tree().get_first_node_in_group("dialog")
+	if dialog != null and dialog.visible:
+		return
+	var pond := get_tree().get_first_node_in_group("pond")
+	if pond != null and pond.try_feed(self):
+		return
+	var save_point := get_tree().get_first_node_in_group("save_point")
+	if save_point != null and save_point.try_save(self):
+		return
+	if carried_cubes().size() >= sugar_holding_capacity:
+		print("Spoon is full!")
+		return
+	var cube := _nearest_pickable()
+	if cube != null:
+		cube.pick_up(self)
+
+
+func _nearest_pickable() -> Node:
+	var best: Node = null
+	var best_d := pickup_range
+	for c in get_tree().get_nodes_in_group("sugar_cubes"):
+		if c.is_following:
+			continue
+		var d: float = c.global_position.distance_to(spoon_closest_point(c.global_position))
+		if d <= best_d:
+			best = c
+			best_d = d
+	return best
+
+
+## Lights up the cube that E would grab right now.
+func _update_pickup_highlight() -> void:
+	var want: Node = null
+	if carried_cubes().size() < sugar_holding_capacity:
+		want = _nearest_pickable()
+	if want == _highlighted:
+		return
+	if is_instance_valid(_highlighted):
+		_highlighted.set_highlight(false)
+	_highlighted = want
+	if _highlighted != null:
+		_highlighted.set_highlight(true)
+
+
+## Sugar cubes currently following the spoon.
+func carried_cubes() -> Array:
+	return get_tree().get_nodes_in_group("sugar_cubes").filter(
+		func(c): return c.is_following)
 
 func _physics_process(delta: float) -> void:
-	
-	
+	if Input.is_action_just_pressed("interact"):
+		_interact()
+	_update_pickup_highlight()
+
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
 	if input_dir != Vector2.ZERO:
@@ -64,15 +124,13 @@ func _physics_process(delta: float) -> void:
 		# Snappier direction changes: stronger acceleration when input opposes current velocity
 		if velocity.dot(input_dir) < 0.0:
 			accel *= turn_boost
-		velocity = velocity.move_toward(input_dir * stats.move_speed * speed_multiplier, accel * delta)
+		velocity = velocity.move_toward(input_dir * max_speed * speed_multiplier, accel * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 
 	move_and_slide()
 	_update_animation()
 
-func _on_stats_changed() -> void:
-	print("Updated Move Speed: ", stats.move_speed)
 
 # ------------------------------------------------------- animation control
 
@@ -88,7 +146,7 @@ func _update_animation() -> void:
 			_settle()
 	# Walk faster/slower with actual speed
 	if _state == &"walk" and _tween and _tween.is_valid():
-		_tween.set_speed_scale(clampf(speed / stats.move_speed, 0.6, 1.0))
+		_tween.set_speed_scale(clampf(speed / max_speed, 0.6, 1.0))
 
 
 ## One-shot "juice" (pickup, spawn, hit). Resumes idle/walk afterwards.
