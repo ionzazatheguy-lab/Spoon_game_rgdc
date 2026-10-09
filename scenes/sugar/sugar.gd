@@ -1,10 +1,11 @@
 extends CharacterBody2D
 
 @export var target: Node2D
-@export var speed: float = 200.0
+@export var speed: float = UpgradeManager.sugar_speed
 @export var follow_distance: float = 80.0
 @export var separation_radius: float = 60.0
 @export var separation_weight: float = 8.0
+
 
 @onready var separation_area: Area2D = $seperation_area
 @onready var sep_shape: CollisionShape2D = $seperation_area/CollisionShape2D
@@ -19,14 +20,18 @@ func _ready() -> void:
 	separation_radius = shape.radius
 
 func _physics_process(_delta: float) -> void:
+	
 	if in_area:
 		if Input.is_action_just_pressed("interact") and is_following == false:
-			print("following")
-			is_following = true
+			if UpgradeManager.add_suagarcube(self):
+				print("following")
+				is_following = true
 	
 	if not target:
 		return
-
+	if UpgradeManager.sugarcubes_rejected.has(self):
+		is_following = false
+	
 	if is_following == true:
 		var to_target := target.global_position - global_position
 		var dist := to_target.length()
@@ -61,6 +66,6 @@ func _physics_process(_delta: float) -> void:
 
 func _on_interaction_area_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") and is_following == false:
-		print("entered")
+		
 		in_area = true
 		target = body

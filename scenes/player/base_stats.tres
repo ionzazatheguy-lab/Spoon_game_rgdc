@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_fypsh")
 move_speed = 400.0
-holding_capacity = 2
+holding_capacity = 3
 metadata/_custom_type_script = "uid://da0qycufo4rrb"

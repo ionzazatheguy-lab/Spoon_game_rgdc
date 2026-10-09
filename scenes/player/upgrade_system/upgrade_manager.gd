@@ -4,10 +4,20 @@ extends Node
 
 signal upgrade_unlocked(upgrade: UpgradeResource)
 
-@export var player_stats: PlayerStats
+var player_stats: PlayerStats 
+var sugar_speed = 250.0
 
-# Track unlocked IDs using a Dictionary or Set
+var resources: Dictionary = {
+	"gold": 10
+	
+}
+
 var unlocked_upgrade_ids: Dictionary = {}
+var current_sugarcubes = []
+var sugarcubes_rejected = []
+
+func _ready() -> void:
+	_start_condition_checker()
 
 func is_unlocked(upgrade: UpgradeResource) -> bool:
 	return unlocked_upgrade_ids.has(upgrade.id)
@@ -31,6 +41,7 @@ func can_unlock(upgrade: UpgradeResource, player_resources: Dictionary) -> bool:
 	return true
 
 func purchase_upgrade(upgrade: UpgradeResource, player_resources: Dictionary) -> bool:
+	print("purchase called: ", upgrade.id, " can_unlock: ", can_unlock(upgrade, player_resources))
 	if not can_unlock(upgrade, player_resources):
 		return false
 		
@@ -44,3 +55,32 @@ func purchase_upgrade(upgrade: UpgradeResource, player_resources: Dictionary) ->
 	
 	upgrade_unlocked.emit(upgrade)
 	return true
+	
+	
+func add_suagarcube(sugarcube:Node2D):
+	if player_stats.holding_capacity > len(current_sugarcubes):
+		current_sugarcubes.append(sugarcube)
+		return true
+	else:
+		return false
+	
+func inventory_checker() -> void:
+	# FIX: Prevent crash if player_stats hasn't been registered yet
+	if not player_stats:
+		return
+		
+	while current_sugarcubes.size() > player_stats.holding_capacity:
+		var rejected_cube: Node2D = current_sugarcubes.pop_back()
+		if is_instance_valid(rejected_cube):
+			sugarcubes_rejected.append(rejected_cube)
+			if rejected_cube.get_parent():
+				rejected_cube.get_parent().remove_child(rejected_cube)
+		
+		
+func _start_condition_checker() -> void:
+	while is_inside_tree():
+		inventory_checker()
+		await get_tree().create_timer(0.1).timeout
+
+func register_player_stats(stats: PlayerStats) -> void:
+	player_stats = stats
