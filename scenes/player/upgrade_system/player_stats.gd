@@ -4,6 +4,12 @@ extends Resource
 
 @export var move_speed: float = 200.0
 @export var holding_capacity: int = 10
+@export var dash_speed: float = 800.0
+@export var dash_duration: float = 0.2
+@export var dash_cooldown: float = 1.0
+
+@export_category("Abilities Unlocked")
+@export var has_unlocked_dash: bool = true
 
 signal stats_changed
 

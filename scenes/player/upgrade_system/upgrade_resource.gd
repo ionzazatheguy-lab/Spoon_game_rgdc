@@ -2,7 +2,7 @@ class_name UpgradeResource
 
 extends Resource
 
-enum StatType { SPEED, HOLDING_CAPACITY }
+enum StatType { SPEED, HOLDING_CAPACITY , DASH}
 
 @export var id: String
 @export var title: String
