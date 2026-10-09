@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qrfmwfb41gj6"
-path="res://.godot/imported/PondTest.png-59ae8beedaab70d76e80ea2efa93e269.ctex"
+uid="uid://c6h4llmxplden"
+path="res://.godot/imported/SugarCubeSad.png-59f79c587961b3790af64d96585e98b4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/PondTest.png"
-dest_files=["res://.godot/imported/PondTest.png-59ae8beedaab70d76e80ea2efa93e269.ctex"]
+source_file="res://assets/sugar/SugarCubeSad.png"
+dest_files=["res://.godot/imported/SugarCubeSad.png-59f79c587961b3790af64d96585e98b4.ctex"]
 
 [params]
 

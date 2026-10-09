@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://2d51dva70unu"]
+
+[ext_resource type="Script" uid="uid://c8gewousel162" path="res://scenes/player/upgrade_system/upgrade_tree.gd" id="1_ijig4"]
+[ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="2_66866"]
+[ext_resource type="Resource" uid="uid://cxfvpldip3i3s" path="res://upgrades/speed_1.tres.tres" id="3_5imxa"]
+[ext_resource type="Resource" uid="uid://r316ote6lft3" path="res://upgrades/speed_2.tres.tres" id="4_hba1f"]
+[ext_resource type="Resource" uid="uid://c7nwa0jyqm6d0" path="res://upgrades/capacity_1.tres.tres" id="5_6pitr"]
+[ext_resource type="Resource" uid="uid://c0tj77sucwfat" path="res://upgrades/capacity_2.tres.tres" id="6_p2mjk"]
+
+[node name="UpgradeTree" type="Control" unique_id=1031037791]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ijig4")
+upgrades = Array[ExtResource("2_66866")]([ExtResource("3_5imxa"), ExtResource("4_hba1f"), ExtResource("5_6pitr"), ExtResource("6_p2mjk")])

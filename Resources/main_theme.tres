@@ -1,7 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://cshg3sgf0xxq"]
 
-[ext_resource type="Texture2D" uid="uid://qn2nq2sh0dvo" path="res://assets/ButtonHovering.png" id="1_7ygoy"]
-[ext_resource type="Texture2D" uid="uid://4slfwbwrlqpx" path="res://Scripts/DialogButton.png" id="1_rpoj5"]
+[ext_resource type="Texture2D" uid="uid://qn2nq2sh0dvo" path="res://assets/pond/ButtonHovering.png" id="1_7ygoy"]
+[ext_resource type="Texture2D" uid="uid://4slfwbwrlqpx" path="res://assets/pond/DialogButton.png" id="1_rpoj5"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rpoj5"]
 texture = ExtResource("1_7ygoy")

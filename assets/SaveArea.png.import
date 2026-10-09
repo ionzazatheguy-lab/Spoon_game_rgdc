@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bg6wspl2tepmx"
-path="res://.godot/imported/DialogButton.png-ed74b4e11528bc872bd6edd761ebadac.ctex"
+uid="uid://4oliswdqn2bv"
+path="res://.godot/imported/SaveArea.png-e71680e5c419d1c4fe44ae9a8111c645.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/DialogButton.png"
-dest_files=["res://.godot/imported/DialogButton.png-ed74b4e11528bc872bd6edd761ebadac.ctex"]
+source_file="res://assets/SaveArea.png"
+dest_files=["res://.godot/imported/SaveArea.png-e71680e5c419d1c4fe44ae9a8111c645.ctex"]
 
 [params]
 

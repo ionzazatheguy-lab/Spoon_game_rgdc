@@ -2,8 +2,6 @@ class_name UpgradeResource
 
 extends Resource
 
-
-
 enum StatType { SPEED, HOLDING_CAPACITY }
 
 @export var id: String
@@ -20,7 +18,9 @@ enum StatType { SPEED, HOLDING_CAPACITY }
 @export var resource_costs: Dictionary = { "gold": 10 }
 @export var prerequisites: Array[UpgradeResource] = [] # Required prior upgrades
 
-# Inside UpgradeResource.gd
+@export_group("Tree Layout")
+@export var tree_position: Vector2
+
 @export_group("Tree Position")
 ## Tier level (0 = base upgrade, 1 = requires tier 0, etc.)
 @export var tier: int = 0

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qn2nq2sh0dvo"
-path="res://.godot/imported/ButtonHovering.png-0e1d8b37993627d531f19d38b703c3c3.ctex"
+uid="uid://n72qj020gq18"
+path="res://.godot/imported/PondBackUp5Dialogue.png-2b929295e0976364a37890dce6ab4415.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ButtonHovering.png"
-dest_files=["res://.godot/imported/ButtonHovering.png-0e1d8b37993627d531f19d38b703c3c3.ctex"]
+source_file="res://assets/pond/PondBackUp5Dialogue.png"
+dest_files=["res://.godot/imported/PondBackUp5Dialogue.png-2b929295e0976364a37890dce6ab4415.ctex"]
 
 [params]
 

@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://57s6ndepfpq0"]
 
-[ext_resource type="Theme" uid="uid://cshg3sgf0xxq" path="res://Resources/main_theme.tres" id="1_0ispr"]
-[ext_resource type="Script" uid="uid://dv1y7js0ctr52" path="res://Scripts/dialogue.gd" id="1_5face"]
-[ext_resource type="AudioStream" uid="uid://chmqfqypgtv7r" path="res://Scripts/talking_synth.ogg" id="3_cfanh"]
-[ext_resource type="Texture2D" uid="uid://n72qj020gq18" path="res://PondBackUp5Dialogue.png" id="4_7f5y4"]
-[ext_resource type="Texture2D" uid="uid://6uvbidvqh5n0" path="res://DialogBox.png" id="5_7f5y4"]
+[ext_resource type="Theme" uid="uid://cshg3sgf0xxq" path="res://Resources/main_theme.tres" id="1_vu3vk"]
+[ext_resource type="Script" uid="uid://dv1y7js0ctr52" path="res://scenes/pond/dialogue.gd" id="2_vu3vk"]
+[ext_resource type="AudioStream" uid="uid://chmqfqypgtv7r" path="res://assets/sound_efffects/talking_synth.ogg" id="3_qfo2v"]
+[ext_resource type="Texture2D" uid="uid://n72qj020gq18" path="res://assets/pond/PondBackUp5Dialogue.png" id="4_vu3vk"]
+[ext_resource type="Texture2D" uid="uid://6uvbidvqh5n0" path="res://assets/pond/DialogBox.png" id="5_vu3vk"]
 
 [node name="Dialog" type="Control" unique_id=1292115522]
 process_mode = 3
@@ -14,8 +14,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("1_0ispr")
-script = ExtResource("1_5face")
+theme = ExtResource("1_vu3vk")
+script = ExtResource("2_vu3vk")
 
 [node name="ActionButtonsVBoxContainer" type="VBoxContainer" parent="." unique_id=1899547267]
 unique_name_in_owner = true
@@ -32,11 +32,11 @@ offset_bottom = 235.12
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(0.5, 0.5)
-theme = ExtResource("1_0ispr")
+theme = ExtResource("1_vu3vk")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=585452952]
 unique_name_in_owner = true
-stream = ExtResource("3_cfanh")
+stream = ExtResource("3_qfo2v")
 volume_db = -8.044
 
 [node name="Body" type="TextureRect" parent="." unique_id=689616154]
@@ -51,7 +51,7 @@ offset_right = -502.0
 offset_bottom = -139.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("4_7f5y4")
+texture = ExtResource("4_vu3vk")
 expand_mode = 1
 stretch_mode = 5
 flip_h = true
@@ -80,7 +80,7 @@ offset_top = 727.0
 offset_right = 334.4286
 offset_bottom = 777.4286
 scale = Vector2(7, 7)
-texture = ExtResource("5_7f5y4")
+texture = ExtResource("5_vu3vk")
 region_rect = Rect2(4, 4, 7, 6)
 patch_margin_left = 2
 patch_margin_top = 2
@@ -102,4 +102,4 @@ vertical_alignment = 1
 z_index = -1
 position = Vector2(802, 343.4687)
 scale = Vector2(0.5266666, 0.48497918)
-texture = ExtResource("5_7f5y4")
+texture = ExtResource("5_vu3vk")
