@@ -14,4 +14,6 @@ resource_costs = {
 "sugar": 8
 }
 prerequisites = Array[ExtResource("1_s")]([ExtResource("2_p")])
+tier = 1
+grid_position = Vector2i(1, 2)
 metadata/_custom_type_script = "uid://xvwmocnbawp6"

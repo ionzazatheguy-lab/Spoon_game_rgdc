@@ -12,4 +12,6 @@ increment_value = 1.0
 resource_costs = {
 "sugar": 10
 }
+tier = 0
+grid_position = Vector2i(0, 4)
 metadata/_custom_type_script = "uid://xvwmocnbawp6"
