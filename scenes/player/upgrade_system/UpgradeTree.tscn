@@ -12,6 +12,16 @@
 [ext_resource type="Resource" uid="uid://ducj7b2em0ruc" path="res://upgrades/sweet_tooth.tres" id="10_sweet"]
 [ext_resource type="Resource" uid="uid://lsswckvrddi3" path="res://upgrades/sugar_bloom.tres" id="11_sugar"]
 
+[sub_resource type="Resource" id="Resource_biaja"]
+script = ExtResource("2_66866")
+id = "dash_unlock"
+title = "DASH"
+stat_to_upgrade = 2
+resource_costs = {
+"sugar": 3
+}
+metadata/_custom_type_script = "uid://xvwmocnbawp6"
+
 [node name="UpgradeTree" type="Control" unique_id=1031037791]
 layout_mode = 3
 anchors_preset = 15

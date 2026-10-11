@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
-@onready var spoon_front: Sprite2D = $spoon_front
+@onready var sprite: Sprite2D = $spoon_front
+
 
 @export var stats:PlayerStats
 # ---------------------------------------------------------------- movement
@@ -9,6 +10,9 @@ var max_speed: float
 @export var friction: float = 1400.0
 @export var turn_boost: float = 2.0  # extra acceleration when reversing direction
 
+var can_dash: bool = true
+var is_dashing: bool = false
+var dash_direction: Vector2 = Vector2.ZERO
 # --------------------------------------------------------------- animation
 @export_group("Animation")
 @export var move_threshold: float = 10.0   # px/s to count as "moving"
@@ -44,7 +48,7 @@ func _ready() -> void:
 	UpgradeManager.player_stats = stats
 	UpgradeManager.upgrade_unlocked.connect(_refresh_stats)
 	_refresh_stats()
-	_sprites.append(spoon_front)
+	_sprites.append(sprite)
 	for s in _sprites:
 		_base_scale[s] = s.scale
 		_base_rot[s] = s.rotation
@@ -57,7 +61,7 @@ func _refresh_stats(_upgrade: UpgradeResource = null) -> void:
 
 ## Closest point on the spoon's body (a line) to a world position.
 func spoon_closest_point(point: Vector2) -> Vector2:
-	var axis := Vector2.UP.rotated(spoon_front.rotation) * spoon_half_length
+	var axis := Vector2.UP.rotated(sprite.rotation) * spoon_half_length
 	return Geometry2D.get_closest_point_to_segment(point, global_position - axis, global_position + axis)
 
 
@@ -112,7 +116,27 @@ func carried_cubes() -> Array:
 	return get_tree().get_nodes_in_group("sugar_cubes").filter(
 		func(c): return c.is_following)
 
+func start_dash(dir:Vector2):
+	
+	if stats.has_unlocked_dash == true:
+		can_dash = false
+		is_dashing = true
+		dash_direction = dir.normalized()
+		trigger_dash_shader()
+		await get_tree().create_timer(stats.dash_duration).timeout
+		
+		is_dashing = false
+		
+		await get_tree().create_timer(stats.dash_cooldown).timeout
+		can_dash = true
+
 func _physics_process(delta: float) -> void:
+	
+	if is_dashing:
+		velocity = dash_direction * stats.dash_speed
+		move_and_slide()
+		return
+	
 	if Input.is_action_just_pressed("interact"):
 		_interact()
 	_update_pickup_highlight()
@@ -127,6 +151,8 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(input_dir * max_speed * speed_multiplier, accel * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+	if Input.is_action_just_pressed("dash") and can_dash and input_dir != Vector2.ZERO:
+		start_dash(input_dir)
 
 	move_and_slide()
 	_update_animation()
@@ -238,3 +264,15 @@ func _new_tween() -> Tween:
 		_tween.kill()
 	_tween = create_tween()
 	return _tween
+
+
+func trigger_dash_shader():
+	var tween = create_tween()
+	tween.tween_method(
+		func(val): sprite.material.set_shader_parameter("flash_intensity", val), 
+		0.0, 1.0, 0.25
+	)
+	tween.tween_method(
+		func(val): sprite.material.set_shader_parameter("flash_intensity", val), 
+		1.0, 0.0, 0.2
+	)

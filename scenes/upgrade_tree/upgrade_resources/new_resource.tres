@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://d0kis6yvsxwxt"]
+
+[ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_r0pd2"]
+
+[resource]
+script = ExtResource("1_r0pd2")
+id = "sugar_capacity_1"
+stat_to_upgrade = 1
+increment_value = 2.0
+resource_costs = {
+"gold": 5
+}
+metadata/_custom_type_script = "uid://xvwmocnbawp6"
