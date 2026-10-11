@@ -38,10 +38,19 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_update_hud()
 	_spawn_timer += delta
-	if _spawn_timer >= spawn_interval:
+	var rate := _spawn_rate()
+	if _spawn_timer >= spawn_interval / rate:
 		_spawn_timer = 0.0
-		if _free_cube_count() < max_free_cubes:
+		# Sugar Bloom also raises how many cubes can lie around (+4 per +100% rate)
+		if _free_cube_count() < max_free_cubes + int((rate - 1.0) * 4.0):
 			_spawn_cube()
+
+
+## 1.0 normally; the Sugar Bloom upgrade raises it.
+func _spawn_rate() -> float:
+	if player.stats != null:
+		return player.stats.spawn_rate_mult
+	return 1.0
 
 
 # --------------------------------------------------------------- save point

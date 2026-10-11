@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cudq8r3ikbluj"
+path="res://.godot/imported/Dialogue ver2.wav-2ad15ad228fc90b9c0e62e2977f7fe86.sample"
+
+[deps]
+
+source_file="res://assets/sound_efffects/Dialogue ver2.wav"
+dest_files=["res://.godot/imported/Dialogue ver2.wav-2ad15ad228fc90b9c0e62e2977f7fe86.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

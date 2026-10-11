@@ -20,3 +20,6 @@ mono_crash.*.json
 
 # Export outputs
 *.exe
+
+# CI web export output
+build/

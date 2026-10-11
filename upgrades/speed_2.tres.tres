@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://r316ote6lft3"]
 
+[ext_resource type="Texture2D" uid="uid://cb0fnqpwgpa6d" path="res://upgrades/speed2.png" id="1_ps3n1"]
 [ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_s"]
 [ext_resource type="Resource" uid="uid://cxfvpldip3i3s" path="res://upgrades/speed_1.tres.tres" id="2_p"]
 
@@ -8,7 +9,7 @@ script = ExtResource("1_s")
 id = "speed_2"
 title = "Even Faster"
 description = "+100 move speed"
-
+icon = ExtResource("1_ps3n1")
 increment_value = 100.0
 resource_costs = {
 "sugar": 8

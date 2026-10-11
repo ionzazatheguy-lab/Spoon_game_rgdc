@@ -12,6 +12,7 @@ extends CharacterBody2D
 @export var wander_speed: float = 140.0    # constant drift when nobody is near (DVD-logo style)
 @export var flee_speed: float = 330.0      # keep this BELOW the player's speed (400) or they can't be caught
 @export var flee_radius: float = 750.0     # how close the spoon can get before the cube panics
+@export var min_flee_radius: float = 350.0 # the Tiptoe upgrade can never shrink the panic zone below this
 @export var flee_accel: float = 1200.0     # how quickly it changes direction
 @export var cube_radius: float = 90.0      # used to bounce off the border by the cube's edge
 @export var bounce_lock_time: float = 0.6  # after hitting the border, ignore the spoon for this long
@@ -62,6 +63,22 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = velocity.x > 0.0
 
 
+# ------------------------------------------------------------------ upgrade effects
+
+## Sweet Talk: 1.0 normally, 0.8 = 20% slower.
+func _speed_mult() -> float:
+	if _player != null and _player.stats != null:
+		return _player.stats.cube_speed_mult
+	return 1.0
+
+
+## Tiptoe: how many pixels smaller the panic zone is.
+func _scare_reduction() -> float:
+	if _player != null and _player.stats != null:
+		return _player.stats.scare_radius_reduction
+	return 0.0
+
+
 # ------------------------------------------------------------------ free movement
 
 func _run_free(delta: float) -> void:
@@ -72,18 +89,18 @@ func _run_free(delta: float) -> void:
 	if _player != null and _player.has_method("spoon_closest_point"):
 		var from_spoon: Vector2 = global_position - _player.spoon_closest_point(global_position)
 		var d := from_spoon.length()
-		if d < flee_radius:
+		if d < maxf(flee_radius - _scare_reduction(), min_flee_radius):
 			scared = true
 			var away := from_spoon / d if d > 0.001 else Vector2.from_angle(randf() * TAU)
 
 			if _bounce_lock <= 0.0:
-				velocity = velocity.move_toward(away * flee_speed, flee_accel * delta)
+				velocity = velocity.move_toward(away * flee_speed * _speed_mult(), flee_accel * delta)
 
 	if not scared and _bounce_lock <= 0.0:
 		# DVD-logo drift: keep going in a straight line at a constant speed.
 		if velocity.length() < 1.0:
-			velocity = Vector2.from_angle(randf() * TAU) * wander_speed
-		velocity = velocity.move_toward(velocity.normalized() * wander_speed, flee_accel * delta)
+			velocity = Vector2.from_angle(randf() * TAU) * wander_speed * _speed_mult()
+		velocity = velocity.move_toward(velocity.normalized() * wander_speed * _speed_mult(), flee_accel * delta)
 
 	_set_anim(&"scared" if scared else &"idle")
 
@@ -103,7 +120,7 @@ func _bounce_off_border() -> void:
 		velocity = velocity.bounce(-n_out)   # bounce() wants the normal pointing back inside
 		# Keep flying the way we bounced for a moment, otherwise the "run away" push
 		# shoves the cube straight back into the wall and it slides along it.
-		velocity = velocity.normalized() * maxf(velocity.length(), flee_speed)
+		velocity = velocity.normalized() * maxf(velocity.length(), flee_speed * _speed_mult())
 		_bounce_lock = bounce_lock_time
 
 

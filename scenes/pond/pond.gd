@@ -14,6 +14,7 @@ signal fed(count: int)
 @export_group("Behaviors")
 @export var talk_once := true
 @export var pause_game := false
+@onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
 
 @export_group("Feeding")
 @export var mouth_offset := Vector2(-245, 311)  # mouth position relative to the pond
@@ -116,7 +117,10 @@ func try_feed(player: Node) -> bool:
 		return false
 	for cube in cubes:
 		cube.deliver_to(mouth_position())
-	UpgradeManager.add_resource("sugar", cubes.size() * sugar_per_cube)
+		animated_sprite_2d.play("pond_animation")
+		
+	var per_cube: int = sugar_per_cube + player.stats.sugar_per_cube_bonus   # Sweet Tooth
+	UpgradeManager.add_resource("sugar", cubes.size() * per_cube)
 	player.pop()
 	fed.emit(cubes.size())
 	return true

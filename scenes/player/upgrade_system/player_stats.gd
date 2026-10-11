@@ -5,11 +5,19 @@ extends Resource
 @export var move_speed: float = 200.0
 @export var holding_capacity: int = 10
 
+@export_group("Cube catching")
+@export var pickup_range_bonus: float = 0.0       # Long Reach: added to the player's pickup range
+@export var scare_radius_reduction: float = 0.0   # Tiptoe: subtracted from the cubes' panic radius
+@export var cube_speed_mult: float = 1.0          # Sweet Talk: 0.8 = cubes move 20% slower
+
+@export_group("Economy")
+@export var sugar_per_cube_bonus: int = 0         # Sweet Tooth: extra sugar for every cube fed
+@export var spawn_rate_mult: float = 1.0          # Sugar Bloom: 1.5 = cubes appear 50% faster
 
 
 func apply_upgrade(upgrade: UpgradeResource) -> void:
 	var value = upgrade.increment_value
-	
+
 	match upgrade.stat_to_upgrade:
 		UpgradeResource.StatType.SPEED:
 			if upgrade.is_percentage:
@@ -21,3 +29,14 @@ func apply_upgrade(upgrade: UpgradeResource) -> void:
 				holding_capacity += int(holding_capacity * (value / 100.0))
 			else:
 				holding_capacity += int(value)
+		UpgradeResource.StatType.PICKUP_RANGE:
+			pickup_range_bonus += value
+		UpgradeResource.StatType.SCARE_RADIUS:
+			scare_radius_reduction += value
+		UpgradeResource.StatType.CUBE_SPEED:
+			# percentage, stacks multiplicatively: -20 twice = 0.8 * 0.8. Never below 30%.
+			cube_speed_mult = maxf(cube_speed_mult * (1.0 + value / 100.0), 0.3)
+		UpgradeResource.StatType.HARVEST_RATE:
+			sugar_per_cube_bonus += int(value)
+		UpgradeResource.StatType.SPAWN_RATE:
+			spawn_rate_mult *= 1.0 + value / 100.0

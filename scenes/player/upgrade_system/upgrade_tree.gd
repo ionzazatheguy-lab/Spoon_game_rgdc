@@ -5,7 +5,7 @@ extends Control
 
 const BTN_SIZE := Vector2(260, 90)
 const GAP := Vector2(80, 30)
-const ORIGIN := Vector2(150, 150)
+const ORIGIN := Vector2(150, 200)   # leaves room for the HUD text at the top
 
 var _buttons := {}
 var _pos := {}
@@ -14,10 +14,19 @@ func _ready() -> void:
 	visible = false
 	UpgradeManager.register_upgrades(upgrades)   # lets the save file find upgrades by id
 	_compute_layout()
+	
 	for u in upgrades:
 		var b := Button.new()
 		b.text = "%s\n%s" % [u.title, _cost_text(u)]
 		b.tooltip_text = u.description
+		
+		# Icon assignment and scaling
+		if "icon" in u and u.icon != null:
+			b.icon = u.icon
+			b.expand_icon = true
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.add_theme_constant_override("h_separation", 10) # Adds 10 pixels of space between icon and text
+
 		b.custom_minimum_size = BTN_SIZE
 		b.size = BTN_SIZE
 		b.position = _pos[u.id]
@@ -27,21 +36,49 @@ func _ready() -> void:
 		b.pressed.connect(func(): UpgradeManager.purchase_upgrade(u, UpgradeManager.resources))
 		add_child(b)
 		_buttons[u.id] = b
+		
 	UpgradeManager.upgrade_unlocked.connect(func(_u): _refresh())
 	UpgradeManager.resources_changed.connect(_refresh)
 	_refresh()
+var _next_row := 0.0
 
-# Column = how deep the upgrade is in the chain. Row = order within that column.
+# Column = how deep the upgrade is in its chain.
+# Row = a parent sits level with its child, or centred between several children,
+# so the lines stay straight even with lots of upgrades.
 func _compute_layout() -> void:
-	var depth := {}
+	var children := {}
 	for u in upgrades:
-		depth[u.id] = _depth_of(u)
-	var rows_used := {}
+		children[u.id] = []
 	for u in upgrades:
-		var col: int = depth[u.id]
-		var row: int = rows_used.get(col, 0)
-		rows_used[col] = row + 1
-		_pos[u.id] = ORIGIN + Vector2(col * (BTN_SIZE.x + GAP.x), row * (BTN_SIZE.y + GAP.y))
+		for p in u.prerequisites:
+			if children.has(p.id):
+				children[p.id].append(u)
+
+	var rows := {}
+	_next_row = 0.0
+	for u in upgrades:
+		_assign_row(u, children, rows)
+
+	for u in upgrades:
+		var col := _depth_of(u)
+		_pos[u.id] = ORIGIN + Vector2(col * (BTN_SIZE.x + GAP.x), rows[u.id] * (BTN_SIZE.y + GAP.y))
+
+func _assign_row(u: UpgradeResource, children: Dictionary, rows: Dictionary) -> float:
+	if rows.has(u.id):
+		return rows[u.id]
+	rows[u.id] = 0.0   # guards against a prerequisite loop
+	var kids: Array = children[u.id]
+	var r := 0.0
+	if kids.is_empty():
+		r = _next_row
+		_next_row += 1.0
+	else:
+		var total := 0.0
+		for k in kids:
+			total += _assign_row(k, children, rows)
+		r = total / kids.size()
+	rows[u.id] = r
+	return r
 
 func _depth_of(u: UpgradeResource) -> int:
 	var d := 0
@@ -65,12 +102,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _refresh() -> void:
 	for u in upgrades:
 		var b: Button = _buttons[u.id]
-		var owned := UpgradeManager.is_unlocked(u)
+		var owned: bool = UpgradeManager.is_unlocked(u)
 		b.disabled = owned or not UpgradeManager.can_unlock(u, UpgradeManager.resources)
 		b.modulate = Color.LIME_GREEN if owned else Color.WHITE
 	queue_redraw()
 
 func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))   # dims the game so the tree is readable
 	for u in upgrades:
 		for p in u.prerequisites:
 			if _buttons.has(p.id) and _buttons.has(u.id):

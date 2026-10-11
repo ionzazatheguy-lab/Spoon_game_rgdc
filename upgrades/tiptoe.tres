@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://pan1rlykei3ii"]
+
+[ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_s"]
+[ext_resource type="Resource" uid="uid://qwb4pdkhx5pyg" path="res://upgrades/long_reach.tres" id="2_p"]
+
+[resource]
+script = ExtResource("1_s")
+id = "tiptoe_1"
+title = "Tiptoe"
+description = "Cubes only panic when you are 150 closer"
+stat_to_upgrade = 5
+increment_value = 150.0
+resource_costs = {
+"sugar": 8
+}
+prerequisites = Array[ExtResource("1_s")]([ExtResource("2_p")])
+metadata/_custom_type_script = "uid://xvwmocnbawp6"

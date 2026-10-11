@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4oliswdqn2bv"
-path="res://.godot/imported/SaveArea.png-e71680e5c419d1c4fe44ae9a8111c645.ctex"
+uid="uid://cb0fnqpwgpa6d"
+path="res://.godot/imported/speed2.png-1cf240f73bda62b63d464e35968663ca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/SaveArea.png"
-dest_files=["res://.godot/imported/SaveArea.png-e71680e5c419d1c4fe44ae9a8111c645.ctex"]
+source_file="res://upgrades/speed2.png"
+dest_files=["res://.godot/imported/speed2.png-1cf240f73bda62b63d464e35968663ca.ctex"]
 
 [params]
 

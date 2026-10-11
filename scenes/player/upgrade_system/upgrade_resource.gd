@@ -4,7 +4,15 @@ extends Resource
 
 
 
-enum StatType { SPEED, HOLDING_CAPACITY, JUMP_HEIGHT, HARVEST_RATE }
+# New entries go on the END so existing upgrade files keep their numbers.
+enum StatType {
+	SPEED, HOLDING_CAPACITY, JUMP_HEIGHT,
+	HARVEST_RATE,    # sugar gained per cube fed (Sweet Tooth)
+	PICKUP_RANGE,    # how far away E can grab a cube (Long Reach)
+	SCARE_RADIUS,    # how much SMALLER the cubes' panic zone gets (Tiptoe)
+	CUBE_SPEED,      # cube speed, as a percentage; use a negative number to slow them (Sweet Talk)
+	SPAWN_RATE,      # how fast new cubes appear, as a percentage (Sugar Bloom)
+}
 
 @export var id: String
 @export var title: String
