@@ -44,6 +44,7 @@ var speed_multiplier:float = 1
 var _highlighted: Node = null
 
 func _ready() -> void:
+	print(ProjectSettings.globalize_path("user://"))
 	stats = stats.duplicate()
 	UpgradeManager.player_stats = stats
 	UpgradeManager.upgrade_unlocked.connect(_refresh_stats)
