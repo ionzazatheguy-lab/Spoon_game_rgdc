@@ -86,7 +86,7 @@ func _interact() -> void:
 
 func _nearest_pickable() -> Node:
 	var best: Node = null
-	var best_d := pickup_range
+	var best_d := pickup_range + stats.pickup_range_bonus   # Long Reach adds to this
 	for c in get_tree().get_nodes_in_group("sugar_cubes"):
 		if c.is_following:
 			continue

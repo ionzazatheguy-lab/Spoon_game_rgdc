@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://c7nwa0jyqm6d0"]
 
+[ext_resource type="Texture2D" uid="uid://ba8jotn60dnx1" path="res://upgrades/Capacity1.png" id="1_2othg"]
 [ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_s"]
 
 [resource]
@@ -7,6 +8,7 @@ script = ExtResource("1_s")
 id = "capacity_1"
 title = "Bigger Spoon"
 description = "Carry +2 sugar cubes"
+icon = ExtResource("1_2othg")
 stat_to_upgrade = 1
 increment_value = 2.0
 resource_costs = {

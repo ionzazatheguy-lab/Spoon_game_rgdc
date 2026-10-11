@@ -6,6 +6,11 @@
 [ext_resource type="Resource" uid="uid://r316ote6lft3" path="res://upgrades/speed_2.tres.tres" id="4_hba1f"]
 [ext_resource type="Resource" uid="uid://c7nwa0jyqm6d0" path="res://upgrades/capacity_1.tres.tres" id="5_6pitr"]
 [ext_resource type="Resource" uid="uid://c0tj77sucwfat" path="res://upgrades/capacity_2.tres.tres" id="6_p2mjk"]
+[ext_resource type="Resource" uid="uid://bgonc4vhpc7xe" path="res://upgrades/long_reach.tres" id="7_long_"]
+[ext_resource type="Resource" uid="uid://dogf0f7sowg77" path="res://upgrades/tiptoe.tres" id="8_tipto"]
+[ext_resource type="Resource" uid="uid://nnkksumnlmy" path="res://upgrades/sweet_talk.tres" id="9_sweet"]
+[ext_resource type="Resource" uid="uid://ducj7b2em0ruc" path="res://upgrades/sweet_tooth.tres" id="10_sweet"]
+[ext_resource type="Resource" uid="uid://lsswckvrddi3" path="res://upgrades/sugar_bloom.tres" id="11_sugar"]
 
 [sub_resource type="Resource" id="Resource_biaja"]
 script = ExtResource("2_66866")
@@ -25,4 +30,4 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ijig4")
-upgrades = Array[ExtResource("2_66866")]([ExtResource("3_5imxa"), ExtResource("4_hba1f"), ExtResource("5_6pitr"), ExtResource("6_p2mjk"), SubResource("Resource_biaja")])
+upgrades = Array[ExtResource("2_66866")]([ExtResource("3_5imxa"), ExtResource("4_hba1f"), ExtResource("5_6pitr"), ExtResource("6_p2mjk"), ExtResource("7_long_"), ExtResource("8_tipto"), ExtResource("9_sweet"), ExtResource("10_sweet"), ExtResource("11_sugar")])

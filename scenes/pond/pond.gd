@@ -4,7 +4,6 @@ extends Area2D
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
 signal fed(count: int)
 
-
 @export var lines: Array[DialogueItem_step_1] = []
 @export var start_line := 0
 @export_group("Triggers")
@@ -97,7 +96,6 @@ func _on_input_event(_vp: Node, event: InputEvent, _shape: int) -> void:
 		talk()
 
 
-
 # ------------------------------------------------------------------ feeding
 
 func _physics_process(_delta: float) -> void:
@@ -129,7 +127,10 @@ func try_feed(player: Node) -> bool:
 		return false
 	for cube in cubes:
 		cube.deliver_to(mouth_position())
-	UpgradeManager.add_resource("sugar", cubes.size() * sugar_per_cube)
+		animated_sprite_2d.play("pond_animation")
+		
+	var per_cube: int = sugar_per_cube + player.stats.sugar_per_cube_bonus   # Sweet Tooth
+	UpgradeManager.add_resource("sugar", cubes.size() * per_cube)
 	player.pop()
 	fed.emit(cubes.size())
 	return true
