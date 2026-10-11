@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" uid="uid://vvnta16r5bwx" path="res://scenes/pond/game_scene.gd" id="1_utbpp"]
 [ext_resource type="PackedScene" uid="uid://bdccvvxxi7kc7" path="res://scenes/player/player.tscn" id="1_w5aja"]
-[ext_resource type="Texture2D" uid="uid://4oliswdqn2bv" path="res://assets/SaveArea.png" id="2_klclm"]
-[ext_resource type="Texture2D" uid="uid://cu47amjdet84v" path="res://assets/pond/PondBackUp5ClosedMouth.png" id="3_bw6k5"]
-[ext_resource type="Script" uid="uid://b7tmja27ietro" path="res://scenes/pond/pond.gd" id="3_rurhu"]
+[ext_resource type="Texture2D" uid="uid://4oliswdqn2bv" path="res://assets/Saving/SaveArea.png" id="2_klclm"]
+[ext_resource type="Script" uid="uid://x1ddkwftvgfe" path="res://scenes/pond/pond.gd" id="3_rurhu"]
 [ext_resource type="Script" uid="uid://dhf7qht4ovlrp" path="res://scenes/pond/dialogue_item.gd" id="4_kk2rg"]
-[ext_resource type="Texture2D" uid="uid://cu0nm4stdsjpb" path="res://assets/pond/PondBackUp5.png" id="4_y3j0m"]
 [ext_resource type="Script" uid="uid://csdvm53u1kv2y" path="res://scenes/pond/dialogue_choice.gd" id="5_b5spy"]
 [ext_resource type="PackedScene" uid="uid://57s6ndepfpq0" path="res://scenes/pond/Dialogue.tscn" id="5_y3j0m"]
 [ext_resource type="Texture2D" uid="uid://n72qj020gq18" path="res://assets/pond/PondBackUp5Dialogue.png" id="6_mw25s"]
+[ext_resource type="Texture2D" uid="uid://cqlsa2guersr7" path="res://assets/pond/PondBackUp5ClosedMouth12.png" id="8_471xm"]
+[ext_resource type="Texture2D" uid="uid://b5ib5du7crrxe" path="res://assets/pond/PondBackUp5OpenMouth12.png" id="9_07wnp"]
 [ext_resource type="PackedScene" uid="uid://2d51dva70unu" path="res://scenes/player/upgrade_system/UpgradeTree.tscn" id="10_klclm"]
 
 [sub_resource type="Resource" id="Resource_rpoj5"]
@@ -23,7 +23,6 @@ metadata/_custom_type_script = "uid://csdvm53u1kv2y"
 script = ExtResource("4_kk2rg")
 choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_rpoj5")])
 character = ExtResource("6_mw25s")
-text = "hi"
 metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
 
 [sub_resource type="Resource" id="Resource_mw25s"]
@@ -37,7 +36,7 @@ metadata/_custom_type_script = "uid://csdvm53u1kv2y"
 script = ExtResource("4_kk2rg")
 choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_mw25s")])
 character = ExtResource("6_mw25s")
-text = "Hi"
+text = "hi,I assigned you to feed me sugar cubes,press E to catch sugar cubes and press E to feed them to me,you can  press tab to bring up the upgrade tree and make yourself more efficient"
 metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ytjxm"]
@@ -49,10 +48,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("3_bw6k5")
+"texture": ExtResource("8_471xm")
 }, {
 "duration": 1.0,
-"texture": ExtResource("4_y3j0m")
+"texture": ExtResource("9_07wnp")
 }],
 "loop": 0,
 "name": &"pond_animation",
@@ -66,6 +65,7 @@ radius = 2508.4985
 script = ExtResource("1_utbpp")
 save_point_radius = 200.0
 save_point_art = ExtResource("2_klclm")
+metadata/_edit_vertical_guides_ = [-29857.0]
 
 [node name="player" parent="." unique_id=1783237340 instance=ExtResource("1_w5aja")]
 z_index = 1
@@ -76,13 +76,13 @@ position = Vector2(-20, 61)
 script = ExtResource("3_rurhu")
 lines = Array[ExtResource("4_kk2rg")]([SubResource("Resource_lq07f"), SubResource("Resource_utbpp")])
 start_line = 1
+pause_game = true
 border_radius = 1500.0
 show_border = false
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="pond" unique_id=444968417]
 sprite_frames = SubResource("SpriteFrames_ytjxm")
 animation = &"pond_animation"
-frame = 1
 frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="pond" unique_id=1374693969]
