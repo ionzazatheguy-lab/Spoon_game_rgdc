@@ -4,7 +4,6 @@ extends Area2D
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
 signal fed(count: int)
 
-
 @export var lines: Array[DialogueItem_step_1] = []
 @export var start_line := 0
 @export_group("Triggers")
@@ -15,7 +14,6 @@ signal fed(count: int)
 @export_group("Behaviors")
 @export var talk_once := true
 @export var pause_game := false
-
 
 @export_group("Feeding")
 @export var mouth_offset := Vector2(-245, 311)  # mouth position relative to the pond
@@ -96,7 +94,6 @@ func _on_body_exited(body: Node2D) -> void:
 func _on_input_event(_vp: Node, event: InputEvent, _shape: int) -> void:
 	if talk_on_click and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		talk()
-
 
 
 # ------------------------------------------------------------------ feeding
