@@ -15,7 +15,7 @@ signal fed(count: int)
 @export_group("Behaviors")
 @export var talk_once := true
 @export var pause_game := false
-@onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
+
 
 @export_group("Feeding")
 @export var mouth_offset := Vector2(-245, 311)  # mouth position relative to the pond
