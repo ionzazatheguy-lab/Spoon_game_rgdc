@@ -1,6 +1,7 @@
 class_name PlayerStats
 extends Resource
 
+signal stats_changed
 
 @export var move_speed: float = 200.0
 @export var holding_capacity: int = 10
@@ -16,6 +17,7 @@ extends Resource
 
 
 func apply_upgrade(upgrade: UpgradeResource) -> void:
+	print("apply_upgrade: ", upgrade.stat_to_upgrade, " +", upgrade.increment_value)
 	var value = upgrade.increment_value
 
 	match upgrade.stat_to_upgrade:
@@ -40,3 +42,5 @@ func apply_upgrade(upgrade: UpgradeResource) -> void:
 			sugar_per_cube_bonus += int(value)
 		UpgradeResource.StatType.SPAWN_RATE:
 			spawn_rate_mult *= 1.0 + value / 100.0
+
+	stats_changed.emit()

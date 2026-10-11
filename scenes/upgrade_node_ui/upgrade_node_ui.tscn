@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://brxn5pyeu252i"]
+
+[ext_resource type="Script" uid="uid://cd0ljkmv66h8m" path="res://scenes/upgrade_node_ui/upgrade_node_ui.gd" id="1_g0use"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_g0use"]
+size = Vector2(100, 100)
+
+[node name="upgrade_node_ui" type="TextureButton" unique_id=745340041]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -0.5
+offset_top = -0.5
+offset_right = 41.0
+offset_bottom = 41.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = SubResource("PlaceholderTexture2D_g0use")
+script = ExtResource("1_g0use")
+
+[node name="icon" type="TextureRect" parent="." unique_id=371539201]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="purchased_overlay" type="Panel" parent="." unique_id=1859863936]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="locked_overlay" type="Panel" parent="." unique_id=963689573]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2

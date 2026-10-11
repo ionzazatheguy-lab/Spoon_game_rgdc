@@ -2,8 +2,6 @@ class_name UpgradeResource
 
 extends Resource
 
-
-
 # New entries go on the END so existing upgrade files keep their numbers.
 enum StatType {
 	SPEED, HOLDING_CAPACITY, JUMP_HEIGHT,
@@ -30,3 +28,9 @@ enum StatType {
 
 @export_group("Tree Layout")
 @export var tree_position: Vector2
+
+@export_group("Tree Position")
+## Tier level (0 = base upgrade, 1 = requires tier 0, etc.)
+@export var tier: int = 0
+## Grid position inside the UI tree layout (X = column, Y = row)
+@export var grid_position: Vector2i = Vector2i.ZERO
