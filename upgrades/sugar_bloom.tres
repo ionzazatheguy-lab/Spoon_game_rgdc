@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://twt5ul55ldqbw"]
+[gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://lsswckvrddi3"]
 
 [ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_s"]
-[ext_resource type="Resource" uid="uid://tbx1kjqevtave" path="res://upgrades/sweet_tooth.tres" id="2_p"]
+[ext_resource type="Resource" uid="uid://ducj7b2em0ruc" path="res://upgrades/sweet_tooth.tres" id="2_p"]
 
 [resource]
 script = ExtResource("1_s")

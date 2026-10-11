@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://qwb4pdkhx5pyg"]
+[gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://bgonc4vhpc7xe"]
 
 [ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_s"]
 
@@ -12,6 +12,5 @@ increment_value = 80.0
 resource_costs = {
 "sugar": 4
 }
-tier = 0
 grid_position = Vector2i(0, 2)
 metadata/_custom_type_script = "uid://xvwmocnbawp6"
