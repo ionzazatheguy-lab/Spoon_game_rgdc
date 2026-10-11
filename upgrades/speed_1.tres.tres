@@ -2,16 +2,13 @@
 
 [ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_s"]
 
-
 [resource]
 script = ExtResource("1_s")
 id = "speed_1"
 title = "Faster Spoon"
 description = "+50 move speed"
-
 increment_value = 50.0
 resource_costs = {
 "sugar": 3
 }
-
 metadata/_custom_type_script = "uid://xvwmocnbawp6"

@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-@onready var spoon_front: Sprite2D = $spoon_front
+@onready var sprite: Sprite2D = $spoon_front
 
 
 @export var stats:PlayerStats
@@ -48,7 +48,7 @@ func _ready() -> void:
 	UpgradeManager.player_stats = stats
 	UpgradeManager.upgrade_unlocked.connect(_refresh_stats)
 	_refresh_stats()
-	_sprites.append(spoon_front)
+	_sprites.append(sprite)
 	for s in _sprites:
 		_base_scale[s] = s.scale
 		_base_rot[s] = s.rotation
@@ -61,7 +61,7 @@ func _refresh_stats(_upgrade: UpgradeResource = null) -> void:
 
 ## Closest point on the spoon's body (a line) to a world position.
 func spoon_closest_point(point: Vector2) -> Vector2:
-	var axis := Vector2.UP.rotated(spoon_front.rotation) * spoon_half_length
+	var axis := Vector2.UP.rotated(sprite.rotation) * spoon_half_length
 	return Geometry2D.get_closest_point_to_segment(point, global_position - axis, global_position + axis)
 
 
@@ -117,16 +117,18 @@ func carried_cubes() -> Array:
 		func(c): return c.is_following)
 
 func start_dash(dir:Vector2):
-	can_dash = false
-	is_dashing = true
-	dash_direction = dir.normalized()
 	
-	await get_tree().create_timer(stats.dash_duration).timeout
-	
-	is_dashing = false
-	
-	await get_tree().create_timer(stats.dash_cooldown).timeout
-	can_dash = true
+	if stats.has_unlocked_dash == true:
+		can_dash = false
+		is_dashing = true
+		dash_direction = dir.normalized()
+		trigger_dash_shader()
+		await get_tree().create_timer(stats.dash_duration).timeout
+		
+		is_dashing = false
+		
+		await get_tree().create_timer(stats.dash_cooldown).timeout
+		can_dash = true
 
 func _physics_process(delta: float) -> void:
 	
@@ -262,3 +264,15 @@ func _new_tween() -> Tween:
 		_tween.kill()
 	_tween = create_tween()
 	return _tween
+
+
+func trigger_dash_shader():
+	var tween = create_tween()
+	tween.tween_method(
+		func(val): sprite.material.set_shader_parameter("flash_intensity", val), 
+		0.0, 1.0, 0.25
+	)
+	tween.tween_method(
+		func(val): sprite.material.set_shader_parameter("flash_intensity", val), 
+		1.0, 0.0, 0.2
+	)

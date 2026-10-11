@@ -13,6 +13,10 @@ enum StatType { SPEED, HOLDING_CAPACITY , DASH}
 @export var stat_to_upgrade: StatType
 @export var increment_value: float = 10.0 # How much to add or multiply
 @export var is_percentage: bool = false # Adds % or raw value
+@export var dash_speed_increment: float = 0.0
+@export var dash_duration_increment: float = 0.0
+@export var dash_cooldown_increment: float = 0.0
+
 
 @export_group("Costs & Dependencies")
 @export var resource_costs: Dictionary = { "gold": 10 }

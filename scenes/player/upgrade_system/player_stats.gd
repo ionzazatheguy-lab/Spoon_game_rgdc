@@ -9,7 +9,7 @@ extends Resource
 @export var dash_cooldown: float = 1.0
 
 @export_category("Abilities Unlocked")
-@export var has_unlocked_dash: bool = true
+@export var has_unlocked_dash: bool = false
 
 signal stats_changed
 
@@ -28,4 +28,10 @@ func apply_upgrade(upgrade: UpgradeResource) -> void:
 				holding_capacity += int(holding_capacity * (value / 100.0))
 			else:
 				holding_capacity += int(value)
+		UpgradeResource.StatType.DASH:
+			if has_unlocked_dash == false:
+				has_unlocked_dash = true
+			dash_speed += upgrade.dash_speed_increment
+			dash_duration += upgrade.dash_duration_increment
+			dash_cooldown += upgrade.dash_cooldown_increment
 	stats_changed.emit()

@@ -7,6 +7,16 @@
 [ext_resource type="Resource" uid="uid://c7nwa0jyqm6d0" path="res://upgrades/capacity_1.tres.tres" id="5_6pitr"]
 [ext_resource type="Resource" uid="uid://c0tj77sucwfat" path="res://upgrades/capacity_2.tres.tres" id="6_p2mjk"]
 
+[sub_resource type="Resource" id="Resource_biaja"]
+script = ExtResource("2_66866")
+id = "dash_unlock"
+title = "DASH"
+stat_to_upgrade = 2
+resource_costs = {
+"sugar": 3
+}
+metadata/_custom_type_script = "uid://xvwmocnbawp6"
+
 [node name="UpgradeTree" type="Control" unique_id=1031037791]
 layout_mode = 3
 anchors_preset = 15
@@ -15,4 +25,4 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ijig4")
-upgrades = Array[ExtResource("2_66866")]([ExtResource("3_5imxa"), ExtResource("4_hba1f"), ExtResource("5_6pitr"), ExtResource("6_p2mjk")])
+upgrades = Array[ExtResource("2_66866")]([ExtResource("3_5imxa"), ExtResource("4_hba1f"), ExtResource("5_6pitr"), ExtResource("6_p2mjk"), SubResource("Resource_biaja")])
