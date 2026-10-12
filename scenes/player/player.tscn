@@ -15,7 +15,7 @@ radius = 48.0
 height = 706.0
 
 [node name="player" type="CharacterBody2D" unique_id=1783237340 groups=["player"]]
-z_index = 1
+z_index = 3
 script = ExtResource("1_gmlin")
 stats = ExtResource("2_gmlin")
 move_threshold = 7.0
