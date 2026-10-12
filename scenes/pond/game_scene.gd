@@ -84,6 +84,8 @@ func _update_hud() -> void:
 	var sugar: int = UpgradeManager.resources.get("sugar", 0)
 	_hud.text = "Sugar: %d\nCarrying: %d / %d%s\n[E] grab / feed / save    [Tab] upgrades" % [
 		sugar, carried, cap, "  FULL" if carried >= cap else ""]
+	if player.stats != null and player.stats.has_unlocked_dash:
+		_hud.text += "\nPress Shift to dash(upgrade)"
 
 
 # ----------------------------------------------------------------- spawning
