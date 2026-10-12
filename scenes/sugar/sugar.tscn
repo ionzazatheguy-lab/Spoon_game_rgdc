@@ -1,14 +1,10 @@
 [gd_scene format=3 uid="uid://c4drbyjv0q5p0"]
 
 [ext_resource type="Script" uid="uid://dor3ky3r5xt1q" path="res://scenes/sugar/sugar.gd" id="1_pxqv2"]
-[ext_resource type="Script" uid="uid://dcna1c87i1kjd" path="res://resources/following_system/follow_behaviour.gd" id="2_bva4r"]
+[ext_resource type="Resource" uid="uid://bkcgyvhc1g7pl" path="res://scenes/sugar/base_sugar.tres" id="2_bva4r"]
 [ext_resource type="Texture2D" uid="uid://ci1xuhp6i7ot4" path="res://assets/sugar/SugarCube.png" id="2_pxqv2"]
 [ext_resource type="Texture2D" uid="uid://c6h4llmxplden" path="res://assets/sugar/SugarCubeSad.png" id="2_wplkv"]
 [ext_resource type="Texture2D" uid="uid://c2c8f5iyrctun" path="res://assets/sugar/SugarCubesSCARY.png" id="4_bva4r"]
-
-[sub_resource type="Resource" id="Resource_fypsh"]
-script = ExtResource("2_bva4r")
-metadata/_custom_type_script = "uid://dcna1c87i1kjd"
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_sugar"]
 animations = [{
@@ -47,7 +43,7 @@ radius = 190.37857
 collision_layer = 2
 collision_mask = 2
 script = ExtResource("1_pxqv2")
-follow = SubResource("Resource_fypsh")
+follow = ExtResource("2_bva4r")
 separation_radius = 100.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2124439135]
