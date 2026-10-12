@@ -10,9 +10,9 @@ id = "speed_2"
 title = "Even Faster"
 description = "+100 move speed"
 icon = ExtResource("1_ps3n1")
-increment_value = 100.0
+increment_value = 300.0
 resource_costs = {
-"sugar": 8
+"sugar": 10
 }
 prerequisites = Array[ExtResource("1_s")]([ExtResource("2_p")])
 metadata/_custom_type_script = "uid://xvwmocnbawp6"

@@ -11,16 +11,7 @@
 [ext_resource type="Resource" uid="uid://nnkksumnlmy" path="res://upgrades/sweet_talk.tres" id="9_sweet"]
 [ext_resource type="Resource" uid="uid://ducj7b2em0ruc" path="res://upgrades/sweet_tooth.tres" id="10_sweet"]
 [ext_resource type="Resource" uid="uid://lsswckvrddi3" path="res://upgrades/sugar_bloom.tres" id="11_sugar"]
-
-[sub_resource type="Resource" id="Resource_biaja"]
-script = ExtResource("2_66866")
-id = "dash_unlock"
-title = "DASH"
-stat_to_upgrade = 2
-resource_costs = {
-"sugar": 3
-}
-metadata/_custom_type_script = "uid://xvwmocnbawp6"
+[ext_resource type="Resource" uid="uid://kwxixywowt8p" path="res://upgrades/dash.tres" id="12_dash"]
 
 [node name="UpgradeTree" type="Control" unique_id=1031037791]
 layout_mode = 3
@@ -30,4 +21,4 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ijig4")
-upgrades = Array[ExtResource("2_66866")]([ExtResource("3_5imxa"), ExtResource("4_hba1f"), ExtResource("5_6pitr"), ExtResource("6_p2mjk"), ExtResource("7_long_"), ExtResource("8_tipto"), ExtResource("9_sweet"), ExtResource("10_sweet"), ExtResource("11_sugar")])
+upgrades = Array[ExtResource("2_66866")]([ExtResource("3_5imxa"), ExtResource("4_hba1f"), ExtResource("5_6pitr"), ExtResource("6_p2mjk"), ExtResource("7_long_"), ExtResource("8_tipto"), ExtResource("9_sweet"), ExtResource("10_sweet"), ExtResource("11_sugar"), ExtResource("12_dash")])

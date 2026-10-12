@@ -10,7 +10,7 @@ description = "Grab cubes from further away (+80 reach)"
 stat_to_upgrade = 4
 increment_value = 80.0
 resource_costs = {
-"sugar": 4
+"sugar": 3
 }
 grid_position = Vector2i(0, 2)
 metadata/_custom_type_script = "uid://xvwmocnbawp6"

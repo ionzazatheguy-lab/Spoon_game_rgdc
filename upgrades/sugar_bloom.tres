@@ -12,7 +12,7 @@ stat_to_upgrade = 7
 increment_value = 50.0
 is_percentage = true
 resource_costs = {
-"sugar": 14
+"sugar": 15
 }
 prerequisites = Array[ExtResource("1_s")]([ExtResource("2_p")])
 tier = 1

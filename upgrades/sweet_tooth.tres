@@ -10,7 +10,7 @@ description = "Every cube you feed is worth +1 sugar"
 stat_to_upgrade = 3
 increment_value = 1.0
 resource_costs = {
-"sugar": 10
+"sugar": 15
 }
 grid_position = Vector2i(0, 4)
 metadata/_custom_type_script = "uid://xvwmocnbawp6"

@@ -63,7 +63,7 @@ radius = 613.01306
 
 [node name="game_scene" type="Node2D" unique_id=435620856]
 script = ExtResource("1_utbpp")
-save_point_offset = Vector2(0, 1500)
+save_point_offset = Vector2(3000, 1500)
 save_point_radius = 200.0
 save_point_art = ExtResource("2_klclm")
 metadata/_edit_vertical_guides_ = [-29857.0]
@@ -73,11 +73,12 @@ friction = 1000.0
 
 [node name="pond" type="Area2D" parent="." unique_id=1624306363]
 position = Vector2(-20, 61)
+scale = Vector2(1.265, 1.265)
 script = ExtResource("3_rurhu")
 lines = Array[ExtResource("4_kk2rg")]([SubResource("Resource_lq07f"), SubResource("Resource_utbpp")])
 start_line = 1
 pause_game = true
-border_radius = 1500.0
+border_radius = 1700.0
 show_border = false
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="pond" unique_id=444968417]

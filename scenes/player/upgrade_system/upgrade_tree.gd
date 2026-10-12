@@ -1,7 +1,6 @@
 extends Control
 
 @export var upgrades: Array[UpgradeResource] = []
-@export var debug_keys := true  # G = +5 sugar. Turn off when the game is done.
 
 const BTN_SIZE := Vector2(260, 90)
 const GAP := Vector2(80, 30)
@@ -96,8 +95,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_TAB:
 			visible = not visible
-		elif debug_keys and event.keycode == KEY_G:
-			UpgradeManager.add_resource("sugar", 5)
 
 func _refresh() -> void:
 	for u in upgrades:
