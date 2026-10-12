@@ -114,7 +114,7 @@ func _bounce_off_border() -> void:
 		return
 	var centre: Vector2 = _pond.border_center()
 	var off := global_position - centre
-	var limit: float = _pond.border_radius - cube_radius
+	var limit: float = _pond.border_world_radius() - cube_radius
 	if off.length() <= limit:
 		return
 	var n_out := off.normalized()
@@ -129,13 +129,19 @@ func _bounce_off_border() -> void:
 
 # ------------------------------------------------------------------ following
 
+func _set_outline(value: float) -> void:
+	if sprite.material is ShaderMaterial:
+		sprite.material.set_shader_parameter("outline_opacity", value)
+
+
 func _follow_target() -> void:
 	if not target or not follow:
 		if is_shader_visible :
-			sprite.material.set_shader_parameter("outline_opacity", 0)
+			_set_outline(0.0)
+			is_shader_visible = false
 		return
 	if not is_shader_visible :
-		sprite.material.set_shader_parameter("outline_opacity", 1)
+		_set_outline(1.0)
 		is_shader_visible = true
 	velocity = follow.compute_velocity(
 		self, target,

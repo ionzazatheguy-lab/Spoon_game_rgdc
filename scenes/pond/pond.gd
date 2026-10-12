@@ -105,6 +105,11 @@ func _physics_process(_delta: float) -> void:
 			try_feed(player)
 
 
+## Border radius in world pixels. Follows the pond's scale, so scaling the node works.
+func border_world_radius() -> float:
+	return border_radius * absf(global_scale.x)
+
+
 func border_center() -> Vector2:
 	return global_position
 

@@ -268,12 +268,10 @@ func _new_tween() -> Tween:
 
 
 func trigger_dash_shader():
-	var tween = create_tween()
-	tween.tween_method(
-		func(val): sprite.material.set_shader_parameter("flash_intensity", val), 
-		0.0, 1.0, 0.25
-	)
-	tween.tween_method(
-		func(val): sprite.material.set_shader_parameter("flash_intensity", val), 
-		1.0, 0.0, 0.2
-	)
+	if not (sprite.material is ShaderMaterial):
+		return
+	var set_flash := func(val: float) -> void:
+		sprite.material.set_shader_parameter("flash_intensity", val)
+	var tween := create_tween()
+	tween.tween_method(set_flash, 0.0, 1.0, 0.25)
+	tween.tween_method(set_flash, 1.0, 0.0, 0.2)

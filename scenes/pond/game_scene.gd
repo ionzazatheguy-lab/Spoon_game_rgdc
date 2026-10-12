@@ -98,7 +98,7 @@ func _free_cube_count() -> int:
 
 func _spawn_cube() -> void:
 	var mouth := pond.mouth_position()
-	var max_dist: float = pond.border_radius - border_margin
+	var max_dist: float = pond.border_world_radius() - border_margin
 	for i in 30:
 		var pos: Vector2 = pond.border_center() + Vector2.from_angle(randf() * TAU) \
 			* randf_range(spawn_min_distance, max_dist)
