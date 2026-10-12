@@ -63,12 +63,12 @@ radius = 613.01306
 
 [node name="game_scene" type="Node2D" unique_id=435620856]
 script = ExtResource("1_utbpp")
+save_point_offset = Vector2(0, 1500)
 save_point_radius = 200.0
 save_point_art = ExtResource("2_klclm")
 metadata/_edit_vertical_guides_ = [-29857.0]
 
 [node name="player" parent="." unique_id=1783237340 instance=ExtResource("1_w5aja")]
-z_index = 1
 friction = 1000.0
 
 [node name="pond" type="Area2D" parent="." unique_id=1624306363]
@@ -95,3 +95,6 @@ debug_color = Color(0.9586449, 0, 0.5286592, 0.41960785)
 [node name="UpgradeTree" parent="CanvasLayer" unique_id=1031037791 instance=ExtResource("10_klclm")]
 
 [node name="Dialog" parent="CanvasLayer" unique_id=1292115522 instance=ExtResource("5_y3j0m")]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1810212279]
+zoom = Vector2(0.25, 0.25)

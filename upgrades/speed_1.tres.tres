@@ -9,7 +9,7 @@ id = "speed_1"
 title = "Faster Spoon"
 description = "+50 move speed"
 icon = ExtResource("1_7nbyo")
-increment_value = 500.0
+increment_value = 50.0
 resource_costs = {
 "sugar": 3
 }
