@@ -32,6 +32,7 @@ var _pond: Node = null
 var _player: Node2D = null
 var _bounce_lock := 0.0
 
+var is_shader_visible:bool = false
 
 func _ready() -> void:
 	add_to_group("sugar_cubes")
@@ -130,7 +131,12 @@ func _bounce_off_border() -> void:
 
 func _follow_target() -> void:
 	if not target or not follow:
+		if is_shader_visible :
+			sprite.material.set_shader_parameter("outline_opacity", 0)
 		return
+	if not is_shader_visible :
+		sprite.material.set_shader_parameter("outline_opacity", 1)
+		is_shader_visible = true
 	velocity = follow.compute_velocity(
 		self, target,
 		separation_area.get_overlapping_bodies(),
