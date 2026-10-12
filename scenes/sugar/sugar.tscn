@@ -47,7 +47,7 @@ follow = ExtResource("2_bva4r")
 separation_radius = 100.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2124439135]
-scale = Vector2(0.75, 0.75)
+scale = Vector2(1.31, 1.31)
 sprite_frames = SubResource("SpriteFrames_sugar")
 animation = &"scared"
 autoplay = "idle"
