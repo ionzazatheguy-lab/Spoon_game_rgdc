@@ -62,9 +62,11 @@ func _process(delta: float) -> void:
 	sprite.scale = _sprite_base_scale * lerpf(min_scale, 1.0, f)
 	# Blink faster and faster as the end gets closer.
 	var left := lifetime - _age
-	if left <= blink_time:
+	if left > blink_time:
+		sprite.visible = true
+	else:
 		var rate := lerpf(4.0, 14.0, 1.0 - left / blink_time)   # blinks per second
-		sprite.self_modulate.a = 0.25 if int(_age * rate * 2.0) % 2 == 0 else 1.0
+		sprite.visible = int(_age * rate * 2.0) % 2 != 0   # on/off blink
 	if _age >= lifetime:
 		_dissolve()
 
@@ -87,6 +89,7 @@ func _dissolve() -> void:
 	velocity = Vector2.ZERO
 	$CollisionShape2D.set_deferred("disabled", true)
 	separation_area.set_deferred("monitoring", false)
+	sprite.visible = true
 	sprite.self_modulate.a = 1.0
 	var t := create_tween().set_parallel(true)
 	t.tween_property(sprite, "scale", Vector2.ZERO, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
@@ -220,6 +223,7 @@ func deliver_to(point: Vector2) -> void:
 	if _delivered:
 		return
 	_delivered = true
+	sprite.visible = true
 	sprite.self_modulate.a = 1.0
 	is_following = false
 	remove_from_group("sugar_cubes")
