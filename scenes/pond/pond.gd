@@ -19,8 +19,15 @@ signal fed(count: int)
 @export var mouth_offset := Vector2(-245, 311)  # mouth position relative to the pond
 @export var feed_radius := 450.0                # how close the spoon must be
 @export var auto_feed := false                  # true = no key press needed
-@export var sugar_per_cube := 1
+@export var sugar_per_cube := 5   # a brand-new cube; older cubes are worth less
 @export var show_feed_zone := true              # yellow circle, turn off when happy
+
+@export_group("Combo")
+## Feed at least this many cubes in one go to get a combo.
+@export var combo_min_cubes := 2
+## Extra sugar for EVERY cube in a combo, no matter how dissolved it is.
+@export var combo_bonus_per_cube := 2
+@export var combo_text_size := 110
 
 @export_group("Border")
 @export var border_radius := 1200.0             # sugar cubes bounce off this circle
@@ -130,12 +137,62 @@ func try_feed(player: Node) -> bool:
 	var cubes: Array = player.carried_cubes()
 	if cubes.is_empty():
 		return false
+	var total := 0
 	for cube in cubes:
+		# Older cubes are worth less; Sweet Tooth adds a flat bonus on top.
+		total += cube.value_for(sugar_per_cube) + player.stats.sugar_per_cube_bonus
 		cube.deliver_to(mouth_position())
 		animated_sprite_2d.play("pond_animation")
-		
-	var per_cube: int = sugar_per_cube + player.stats.sugar_per_cube_bonus   # Sweet Tooth
-	UpgradeManager.add_resource("sugar", cubes.size() * per_cube)
+	var combo := cubes.size() >= combo_min_cubes
+	if combo:
+		total += combo_bonus_per_cube * cubes.size()
+		_show_combo(total)
+	UpgradeManager.add_resource("sugar", total)
 	player.pop()
 	fed.emit(cubes.size())
 	return true
+
+
+# ------------------------------------------------------------------ combo text
+
+## Colourful "COMBO!" text with the sugar gained: pops in, floats up, fades out.
+func _show_combo(gained: int) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+
+	var label := Label.new()
+	label.text = "COMBO!\n+%d sugar" % gained
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", combo_text_size)
+	label.add_theme_constant_override("outline_size", 18)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	if ResourceLoader.exists("res://Resources/main_theme.tres"):
+		label.theme = load("res://Resources/main_theme.tres")
+	var vp := get_viewport().get_visible_rect().size
+	label.size = Vector2(vp.x, combo_text_size * 3.0)
+	label.position = Vector2(0.0, vp.y * 0.18)
+	label.pivot_offset = label.size * 0.5
+	label.scale = Vector2.ZERO
+	label.rotation = deg_to_rad(-8.0)
+	layer.add_child(label)
+
+	var start_y := label.position.y
+	var t := create_tween().set_parallel(true)
+	# pop in with a bounce, then settle
+	t.tween_property(label, "scale", Vector2.ONE, 0.35) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# wobble from tilted to the other way and back
+	t.tween_property(label, "rotation", deg_to_rad(6.0), 0.35) \
+		.set_trans(Tween.TRANS_SINE)
+	t.tween_property(label, "rotation", 0.0, 0.4).set_delay(0.35) \
+		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	# rainbow colours cycling the whole time
+	var set_rainbow := func(h: float) -> void:
+		label.add_theme_color_override("font_color", Color.from_hsv(fmod(h, 1.0), 0.75, 1.0))
+	t.tween_method(set_rainbow, 0.0, 3.0, 1.6)
+	# float up, then fade out
+	t.tween_property(label, "position:y", start_y - 90.0, 1.6) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_property(label, "modulate:a", 0.0, 0.4).set_delay(1.2)
+	t.chain().tween_callback(layer.queue_free)

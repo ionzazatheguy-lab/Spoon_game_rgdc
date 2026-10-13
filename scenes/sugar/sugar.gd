@@ -22,6 +22,13 @@ extends CharacterBody2D
 @export_group("Animation")
 @export var flip_with_direction := true
 
+@export_group("Lifetime")
+@export var lifetime := 30.0          # seconds from spawn until the cube dissolves
+@export var fresh_time := 6.0         # at first the cube keeps full size and value
+@export var blink_time := 6.0         # blinks during the last N seconds before dissolving
+@export var min_scale := 0.55         # size it shrinks to just before it dissolves
+@export var min_value_fraction := 0.2 # value it falls to (0.2 of 5 sugar = 1 sugar)
+
 @onready var separation_area: Area2D = $seperation_area
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -33,9 +40,13 @@ var _player: Node2D = null
 var _bounce_lock := 0.0
 
 var is_shader_visible:bool = false
+var _age := 0.0
+var _dissolving := false
+var _sprite_base_scale := Vector2.ONE
 
 func _ready() -> void:
 	add_to_group("sugar_cubes")
+	_sprite_base_scale = sprite.scale
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	var shape := $seperation_area/CollisionShape2D.shape as CircleShape2D
 	separation_radius = shape.radius
@@ -43,8 +54,48 @@ func _ready() -> void:
 	_set_anim(&"idle")
 
 
+func _process(delta: float) -> void:
+	if _delivered or _dissolving:
+		return
+	_age += delta
+	var f := freshness()
+	sprite.scale = _sprite_base_scale * lerpf(min_scale, 1.0, f)
+	# Blink faster and faster as the end gets closer.
+	var left := lifetime - _age
+	if left <= blink_time:
+		var rate := lerpf(4.0, 14.0, 1.0 - left / blink_time)   # blinks per second
+		sprite.self_modulate.a = 0.25 if int(_age * rate * 2.0) % 2 == 0 else 1.0
+	if _age >= lifetime:
+		_dissolve()
+
+
+## 1.0 = brand new, 0.0 = about to dissolve.
+func freshness() -> float:
+	return clampf(1.0 - (_age - fresh_time) / maxf(lifetime - fresh_time, 0.01), 0.0, 1.0)
+
+
+## How much sugar this cube is worth right now, given its full value (e.g. 5).
+func value_for(full_value: int) -> int:
+	var frac := lerpf(min_value_fraction, 1.0, freshness())
+	return maxi(roundi(full_value * frac), 1)
+
+
+func _dissolve() -> void:
+	_dissolving = true
+	is_following = false
+	remove_from_group("sugar_cubes")   # can't be grabbed or counted any more
+	velocity = Vector2.ZERO
+	$CollisionShape2D.set_deferred("disabled", true)
+	separation_area.set_deferred("monitoring", false)
+	sprite.self_modulate.a = 1.0
+	var t := create_tween().set_parallel(true)
+	t.tween_property(sprite, "scale", Vector2.ZERO, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	t.tween_property(sprite, "self_modulate:a", 0.0, 0.4)
+	t.chain().tween_callback(queue_free)
+
+
 func _physics_process(delta: float) -> void:
-	if _delivered:
+	if _delivered or _dissolving:
 		return
 	# The pond and player are found lazily because they may be created after us.
 	if _pond == null:
@@ -169,6 +220,7 @@ func deliver_to(point: Vector2) -> void:
 	if _delivered:
 		return
 	_delivered = true
+	sprite.self_modulate.a = 1.0
 	is_following = false
 	remove_from_group("sugar_cubes")
 	velocity = Vector2.ZERO

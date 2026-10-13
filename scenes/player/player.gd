@@ -27,6 +27,27 @@ var dash_direction: Vector2 = Vector2.ZERO
 @export var walk_step_time: float = 0.2    # seconds from one tilt extreme to the other
 @export var walk_squash: float = 0.07      # squash/stretch amount
 
+@export_group("Aiming & Swing")
+## The spoon turns to face the way you move. If your art has the head pointing
+## somewhere other than UP, set this (0 = head up, 180 = head down, 90 = head right...).
+@export var head_angle_offset_deg: float = 0.0
+@export var turn_speed: float = 14.0       # how quickly the spoon turns (higher = snappier)
+@export var swing_arc_deg: float = 90.0    # how wide the swing is
+@export var swing_windup: float = 0.07     # pull-back time
+@export var swing_sweep: float = 0.12      # the fast part that grabs the cube
+@export var swing_recover: float = 0.15    # coming back to rest
+@export var swing_lunge_speed: float = 650.0   # the little push forward
+@export var swing_lunge_time: float = 0.14     # ...for this long (distance = speed x time)
+@export var swing_cooldown: float = 0.15
+
+var _aim := 0.0            # spoon rotation caused by where you are facing
+var _tilt := 0.0           # idle / walk wobble (animated by the tweens below)
+var _swing_offset := 0.0   # extra rotation during a swing
+var _swinging := false
+var _swing_cd := 0.0
+var _lunge_left := 0.0
+var _lunge_dir := Vector2.ZERO
+
 var _sprites: Array[Sprite2D] = []
 var _base_scale := {}
 var _base_rot := {}
@@ -62,11 +83,24 @@ func _refresh_stats(_upgrade: UpgradeResource = null) -> void:
 
 ## Closest point on the spoon's body (a line) to a world position.
 func spoon_closest_point(point: Vector2) -> Vector2:
-	var axis := Vector2.UP.rotated(sprite.rotation) * spoon_half_length
+	var axis := Vector2.UP.rotated(sprite.rotation - deg_to_rad(head_angle_offset_deg)) * spoon_half_length
 	return Geometry2D.get_closest_point_to_segment(point, global_position - axis, global_position + axis)
 
 
-## E: feed the pond if standing at its mouth, otherwise pick up the closest cube.
+## The direction the spoon head points (unit vector).
+func facing() -> Vector2:
+	return Vector2.UP.rotated(_aim - deg_to_rad(head_angle_offset_deg))
+
+
+## Distance from a point to the head half of the spoon (what a swing can hit).
+func _head_distance(point: Vector2) -> float:
+	var f := facing()
+	var a := global_position - f * spoon_half_length * 0.25
+	var b := global_position + f * spoon_half_length
+	return point.distance_to(Geometry2D.get_closest_point_to_segment(point, a, b))
+
+
+## E: feed the pond if standing at its mouth, otherwise swing the spoon.
 func _interact() -> void:
 	var dialog := get_tree().get_first_node_in_group("dialog")
 	if dialog != null and dialog.visible:
@@ -80,9 +114,40 @@ func _interact() -> void:
 	if carried_cubes().size() >= sugar_holding_capacity:
 		print("Spoon is full!")
 		return
+	_start_swing()
+
+
+# ------------------------------------------------------------------ swing
+
+func _start_swing() -> void:
+	if _swinging or is_dashing or _swing_cd > 0.0:
+		return
+	_swinging = true
+	_lunge_dir = facing()
+	var half := deg_to_rad(swing_arc_deg) * 0.5
+	var t := create_tween()
+	t.tween_property(self, "_swing_offset", -half, swing_windup) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# the sweep: the push forward starts here
+	t.tween_callback(func() -> void: _lunge_left = swing_lunge_time)
+	t.tween_property(self, "_swing_offset", half, swing_sweep) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	t.tween_callback(_swing_hit)
+	t.tween_property(self, "_swing_offset", 0.0, swing_recover) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_callback(func() -> void:
+		_swinging = false
+		_swing_cd = swing_cooldown)
+
+
+## The moment the spoon lands: grab the closest cube it touches.
+func _swing_hit() -> void:
+	if carried_cubes().size() >= sugar_holding_capacity:
+		return
 	var cube := _nearest_pickable()
 	if cube != null:
 		cube.pick_up(self)
+		pop(0.12)
 
 
 func _nearest_pickable() -> Node:
@@ -91,7 +156,7 @@ func _nearest_pickable() -> Node:
 	for c in get_tree().get_nodes_in_group("sugar_cubes"):
 		if c.is_following:
 			continue
-		var d: float = c.global_position.distance_to(spoon_closest_point(c.global_position))
+		var d: float = _head_distance(c.global_position)
 		if d <= best_d:
 			best = c
 			best_d = d
@@ -132,17 +197,33 @@ func start_dash(dir:Vector2):
 		can_dash = true
 
 func _physics_process(delta: float) -> void:
-	
+	_swing_cd = maxf(_swing_cd - delta, 0.0)
+
 	if is_dashing:
+		_aim_toward(dash_direction, delta)
+		_apply_spoon_rotation()
 		velocity = dash_direction * stats.dash_speed
 		move_and_slide()
 		return
-	
+
 	if Input.is_action_just_pressed("interact"):
 		_interact()
 	_update_pickup_highlight()
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+
+	# Turn the spoon toward where you are going (frozen while swinging so the swing stays straight).
+	if input_dir != Vector2.ZERO and not _swinging:
+		_aim_toward(input_dir, delta)
+	_apply_spoon_rotation()
+
+	# The little push forward during a swing.
+	if _lunge_left > 0.0:
+		_lunge_left -= delta
+		velocity = _lunge_dir * swing_lunge_speed
+		move_and_slide()
+		_update_animation()
+		return
 
 	if input_dir != Vector2.ZERO:
 		var accel := acceleration
@@ -157,6 +238,19 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_update_animation()
+
+
+# ------------------------------------------------------- spoon rotation
+
+func _aim_toward(dir: Vector2, delta: float) -> void:
+	var target := dir.angle() + PI * 0.5 + deg_to_rad(head_angle_offset_deg)
+	_aim = lerp_angle(_aim, target, 1.0 - exp(-turn_speed * delta))
+
+
+func _apply_spoon_rotation() -> void:
+	var r: float = _base_rot[sprite] + _aim + _tilt + _swing_offset
+	sprite.rotation = r
+	$CollisionShape2D.rotation = _aim - deg_to_rad(head_angle_offset_deg)   # the hitbox turns with the spoon
 
 
 # ------------------------------------------------------- animation control
@@ -216,9 +310,9 @@ func _settle() -> void:
 	_state = &"settle"
 	var t := _new_tween().set_parallel(true)
 	# Wobble to rest like a spoon put down on a table
+	t.tween_property(self, "_tilt", 0.0, 0.5) \
+		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	for s in _sprites:
-		t.tween_property(s, "rotation", _base_rot[s], 0.5) \
-			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 		t.tween_property(s, "scale", _base_scale[s], 0.3) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.chain().tween_callback(_start_idle)
@@ -233,16 +327,12 @@ func _resume() -> void:
 
 # ----------------------------------------------------------------- helpers
 
-## One keyframe for BOTH sprites: rotation offset + scale multiplier, in parallel.
+## One keyframe: wobble (tilt) + scale multiplier, in parallel.
+## The wobble goes into _tilt, which is added on top of the aim direction.
 func _key(t: Tween, rot: float, scl: Vector2, dur: float, rot_ease: Tween.EaseType) -> void:
-	var first := true
+	t.tween_property(self, "_tilt", rot, dur) \
+		.set_trans(Tween.TRANS_SINE).set_ease(rot_ease)
 	for s in _sprites:
-		if first:
-			first = false
-		else:
-			t.parallel()
-		t.tween_property(s, "rotation", _base_rot[s] + rot, dur) \
-			.set_trans(Tween.TRANS_SINE).set_ease(rot_ease)
 		t.parallel().tween_property(s, "scale", _base_scale[s] * scl, dur) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
