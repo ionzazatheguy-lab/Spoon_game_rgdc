@@ -11,7 +11,7 @@ description = "Cubes only panic when you are 150 closer"
 stat_to_upgrade = 5
 increment_value = 150.0
 resource_costs = {
-"sugar": 7
+"sugar": 10
 }
 prerequisites = Array[ExtResource("1_s")]([ExtResource("2_p")])
 tier = 1
