@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://lsswckvrddi3"]
 
+[ext_resource type="Texture2D" uid="uid://bbwiddhjsewjo" path="res://upgrades/SugarBloom.png" id="1_52qdt"]
 [ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_s"]
 [ext_resource type="Resource" uid="uid://ducj7b2em0ruc" path="res://upgrades/sweet_tooth.tres" id="2_p"]
 
@@ -8,6 +9,7 @@ script = ExtResource("1_s")
 id = "sugar_bloom_1"
 title = "Sugar Bloom"
 description = "Cubes appear 50% faster and more can lie around"
+icon = ExtResource("1_52qdt")
 stat_to_upgrade = 7
 increment_value = 50.0
 is_percentage = true

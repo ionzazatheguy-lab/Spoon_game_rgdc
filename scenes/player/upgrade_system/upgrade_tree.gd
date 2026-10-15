@@ -5,7 +5,9 @@ extends Control
 ## If false, ALL of its prerequisites must be unlocked before it appears.
 @export var reveal_if_any_prereq_met := false
 
-const BTN_SIZE := Vector2(260, 90)
+@export var icon_size := 74.0   # Change this to make the icon bigger or smaller!
+
+const BTN_SIZE := Vector2(280, 90)
 const GAP := Vector2(80, 30)
 const ORIGIN := Vector2(150, 200)   # leaves room for the HUD text at the top
 
@@ -17,24 +19,37 @@ var _next_row := 0.0
 func _ready() -> void:
 	visible = false
 	UpgradeManager.register_upgrades(upgrades)   # lets the save file find upgrades by id
+	_compute_layout()
 	
 	for u in upgrades:
 		var b := Button.new()
 		b.text = "%s\n%s" % [u.title, _cost_text(u)]
 		b.tooltip_text = u.description
-		
-		# Icon assignment and scaling
-		if "icon" in u and u.icon != null:
-			b.icon = u.icon
-			b.expand_icon = true
-			b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.add_theme_constant_override("h_separation", 10)
-
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = BTN_SIZE
 		b.size = BTN_SIZE
+		b.position = _pos[u.id]
 		b.clip_text = true
 		b.focus_mode = Control.FOCUS_NONE  # otherwise Tab is eaten by the focused button
-		b.add_theme_font_size_override("font_size", 22)
+		b.add_theme_font_size_override("font_size", 20)
+
+		# Place a dedicated TextureRect at the exact pixel size you want
+		if "icon" in u and u.icon != null:
+			var icon_rect := TextureRect.new()
+			icon_rect.texture = u.icon
+			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon_rect.size = Vector2(icon_size, icon_size)
+			icon_rect.position = Vector2(8, (BTN_SIZE.y - icon_size) * 0.5)
+			icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(icon_rect)
+
+			# Push the button's text to the right of the icon so they don't overlap
+			for style_name in ["normal", "hover", "pressed", "disabled"]:
+				var sb := b.get_theme_stylebox(style_name).duplicate() as StyleBox
+				sb.content_margin_left = icon_size + 18.0
+				b.add_theme_stylebox_override(style_name, sb)
+
 		b.pressed.connect(func(): UpgradeManager.purchase_upgrade(u, UpgradeManager.resources))
 		add_child(b)
 		_buttons[u.id] = b
@@ -63,32 +78,23 @@ func _is_visible_in_tree(u: UpgradeResource) -> bool:
 
 
 # Column = how deep the upgrade is in its chain.
-# Row = a parent sits level with its visible children, so the tree stays compact
-# when early upgrades are all that's discovered.
-func _compute_layout(visible_upgrades: Array[UpgradeResource]) -> void:
-	_pos.clear()
-	var vis_set := {}
-	for u in visible_upgrades:
-		vis_set[u.id] = true
-
+# Row = a parent sits level with its child, or centred between several children,
+# so the lines stay straight even with lots of upgrades.
+func _compute_layout() -> void:
 	var children := {}
-	for u in visible_upgrades:
+	for u in upgrades:
 		children[u.id] = []
-	for u in visible_upgrades:
+	for u in upgrades:
 		for p in u.prerequisites:
 			if children.has(p.id):
 				children[p.id].append(u)
 
 	var rows := {}
 	_next_row = 0.0
-	# Sort or iterate roots first so layout order is consistent
-	for u in visible_upgrades:
-		if u.prerequisites.is_empty():
-			_assign_row(u, children, rows)
-	for u in visible_upgrades:
+	for u in upgrades:
 		_assign_row(u, children, rows)
 
-	for u in visible_upgrades:
+	for u in upgrades:
 		var col := _depth_of(u)
 		_pos[u.id] = ORIGIN + Vector2(col * (BTN_SIZE.x + GAP.x), rows[u.id] * (BTN_SIZE.y + GAP.y))
 
@@ -132,32 +138,22 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _refresh() -> void:
-	var visible_upgrades: Array[UpgradeResource] = []
-	for u in upgrades:
-		if _is_visible_in_tree(u):
-			visible_upgrades.append(u)
-
-	_compute_layout(visible_upgrades)
-
 	for u in upgrades:
 		var b: Button = _buttons[u.id]
-		var show_btn := _pos.has(u.id)
-		b.visible = show_btn
-		if show_btn:
-			b.position = _pos[u.id]
-			var owned: bool = UpgradeManager.is_unlocked(u)
-			b.disabled = owned or not UpgradeManager.can_unlock(u, UpgradeManager.resources)
-			b.modulate = Color.LIME_GREEN if owned else Color.WHITE
+		b.visible = _is_visible_in_tree(u)
+		var owned: bool = UpgradeManager.is_unlocked(u)
+		b.disabled = owned or not UpgradeManager.can_unlock(u, UpgradeManager.resources)
+		b.modulate = Color.LIME_GREEN if owned else Color.WHITE
 	queue_redraw()
 
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))   # dims the game so the tree is readable
 	for u in upgrades:
-		if not _pos.has(u.id):
+		if not _buttons.has(u.id) or not _buttons[u.id].visible:
 			continue
 		for p in u.prerequisites:
-			if _pos.has(p.id) and _pos.has(u.id):
+			if _buttons.has(p.id) and _buttons[p.id].visible:
 				var from: Vector2 = _pos[p.id] + Vector2(BTN_SIZE.x, BTN_SIZE.y / 2)
 				var to: Vector2 = _pos[u.id] + Vector2(0, BTN_SIZE.y / 2)
 				var c := Color.LIME_GREEN if UpgradeManager.is_unlocked(p) else Color.GRAY

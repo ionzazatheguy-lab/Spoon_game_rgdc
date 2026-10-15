@@ -7,7 +7,7 @@
 script = ExtResource("1_s")
 id = "speed_1"
 title = "Faster Spoon"
-description = "+50 move speed"
+description = "+13% move speed"
 icon = ExtResource("1_7nbyo")
 increment_value = 100.0
 resource_costs = {
