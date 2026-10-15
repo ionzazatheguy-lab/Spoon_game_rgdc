@@ -21,6 +21,8 @@ stats = ExtResource("2_gmlin")
 move_threshold = 7.0
 walk_tilt_deg = 8.0
 walk_squash = 0.05
+swing_lunge_speed = 500.0
+swing_lunge_time = 0.08
 
 [node name="spoon_front" type="Sprite2D" parent="." unique_id=1074301061]
 material = SubResource("ShaderMaterial_5imxa")

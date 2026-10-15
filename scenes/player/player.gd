@@ -9,7 +9,6 @@ var max_speed: float
 @export var acceleration: float = 1600.0
 @export var friction: float = 1400.0
 @export var turn_boost: float = 2.0  # extra acceleration when reversing direction
-
 var can_dash: bool = true
 var is_dashing: bool = false
 var dash_direction: Vector2 = Vector2.ZERO
@@ -44,6 +43,7 @@ var _aim := 0.0            # spoon rotation caused by where you are facing
 var _tilt := 0.0           # idle / walk wobble (animated by the tweens below)
 var _swing_offset := 0.0   # extra rotation during a swing
 var _swinging := false
+var _sweep_active := false # checks for hits every frame during the active swing
 var _swing_cd := 0.0
 var _lunge_left := 0.0
 var _lunge_dir := Vector2.ZERO
@@ -63,6 +63,16 @@ var speed_multiplier:float = 1
 @export var pickup_range := 220.0        # max distance from the spoon's body to a cube
 @export var spoon_half_length := 300.0   # the spoon's body is a vertical line this long (x2)
 var _highlighted: Node = null
+var _cap_label: Label
+
+@export_group("Reach arc")
+@export var show_reach := true
+@export var reach_arc_deg := 180.0     # how wide the grab zone is, in front of the head
+@export var reach_line := Color(1, 0.95, 0.5, 0.5)
+@export var reach_line_width := 14.0   # keep thick, the camera is zoomed out
+@export var reach_mark := Color(1, 0.15, 0.15, 0.95)   # red line at the middle of the arc = where the spoon looks
+@export var reach_mark_width := 18.0
+@export var reach_mark_length := 90.0   # how far the red line sticks in and out of the arc
 
 func _ready() -> void:
 	print(ProjectSettings.globalize_path("user://"))
@@ -75,6 +85,7 @@ func _ready() -> void:
 		_base_scale[s] = s.scale
 		_base_rot[s] = s.rotation
 	_start_idle()
+	_make_capacity_label()
 
 func _refresh_stats(_upgrade: UpgradeResource = null) -> void:
 	max_speed = stats.move_speed
@@ -92,12 +103,18 @@ func facing() -> Vector2:
 	return Vector2.UP.rotated(_aim - deg_to_rad(head_angle_offset_deg))
 
 
-## Distance from a point to the head half of the spoon (what a swing can hit).
+## How far a point is from the head tip, or INF if it is outside the arc. A swing grabs only what is inside the arc.
 func _head_distance(point: Vector2) -> float:
 	var f := facing()
-	var a := global_position - f * spoon_half_length * 0.25
-	var b := global_position + f * spoon_half_length
-	return point.distance_to(Geometry2D.get_closest_point_to_segment(point, a, b))
+	var tip := global_position + f * spoon_half_length
+	var to := point - tip
+	var d := to.length()
+	# Pull the angle origin slightly back (80px) so lunging over a cube still counts as in front of the head
+	var arc_origin := global_position + f * (spoon_half_length - 80.0)
+	var to_arc := point - arc_origin
+	if d > 0.001 and absf(angle_difference(f.angle(), to_arc.angle())) > deg_to_rad(reach_arc_deg) * 0.5:
+		return INF
+	return d
 
 
 ## E: feed the pond if standing at its mouth, otherwise swing the spoon.
@@ -111,10 +128,7 @@ func _interact() -> void:
 	var save_point := get_tree().get_first_node_in_group("save_point")
 	if save_point != null and save_point.try_save(self):
 		return
-	if carried_cubes().size() >= sugar_holding_capacity:
-		print("Spoon is full!")
-		return
-	_start_swing()
+	_start_swing()   # swinging is allowed when full; a full spoon just can't grab anything
 
 
 # ------------------------------------------------------------------ swing
@@ -123,16 +137,28 @@ func _start_swing() -> void:
 	if _swinging or is_dashing or _swing_cd > 0.0:
 		return
 	_swinging = true
+	_sweep_active = false
 	_lunge_dir = facing()
+	
+	# Grab immediately if a cube is already in range when E is pressed
+	_try_grab_cube()
+
 	var half := deg_to_rad(swing_arc_deg) * 0.5
 	var t := create_tween()
 	t.tween_property(self, "_swing_offset", -half, swing_windup) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	# the sweep: the push forward starts here
-	t.tween_callback(func() -> void: _lunge_left = swing_lunge_time)
+	# the sweep: the push forward and active hit window start here
+	t.tween_callback(func() -> void:
+		_lunge_left = swing_lunge_time
+		_sweep_active = true
+		_try_grab_cube()
+	)
 	t.tween_property(self, "_swing_offset", half, swing_sweep) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	t.tween_callback(_swing_hit)
+	t.tween_callback(func() -> void:
+		_try_grab_cube()
+		_sweep_active = false
+	)
 	t.tween_property(self, "_swing_offset", 0.0, swing_recover) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_callback(func() -> void:
@@ -140,8 +166,8 @@ func _start_swing() -> void:
 		_swing_cd = swing_cooldown)
 
 
-## The moment the spoon lands: grab the closest cube it touches.
-func _swing_hit() -> void:
+## Grabs the closest cube in range if the spoon has room.
+func _try_grab_cube() -> void:
 	if carried_cubes().size() >= sugar_holding_capacity:
 		return
 	var cube := _nearest_pickable()
@@ -182,22 +208,36 @@ func carried_cubes() -> Array:
 	return get_tree().get_nodes_in_group("sugar_cubes").filter(
 		func(c): return c.is_following)
 
-func start_dash(dir:Vector2):
-	
+
+var _dash_cd_started_ms := 0
+
+func start_dash(dir: Vector2):
 	if stats.has_unlocked_dash == true:
 		can_dash = false
 		is_dashing = true
 		dash_direction = dir.normalized()
 		trigger_dash_shader()
 		await get_tree().create_timer(stats.dash_duration).timeout
-		
+
 		is_dashing = false
-		
+		_dash_cd_started_ms = Time.get_ticks_msec()   # the icon starts filling now
 		await get_tree().create_timer(stats.dash_cooldown).timeout
 		can_dash = true
 
+
+## 0 = just dashed, 1 = ready. The HUD icon reads this.
+func dash_ready_fraction() -> float:
+	if can_dash:
+		return 1.0
+	if is_dashing or stats.dash_cooldown <= 0.0:
+		return 0.0
+	var elapsed := (Time.get_ticks_msec() - _dash_cd_started_ms) / 1000.0
+	return clampf(elapsed / stats.dash_cooldown, 0.0, 1.0)
+
+
 func _physics_process(delta: float) -> void:
 	_swing_cd = maxf(_swing_cd - delta, 0.0)
+	_update_capacity_label()
 
 	if is_dashing:
 		_aim_toward(dash_direction, delta)
@@ -208,13 +248,20 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("interact"):
 		_interact()
+
+	if _sweep_active:
+		_try_grab_cube()
+
 	_update_pickup_highlight()
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
-	# Turn the spoon toward where you are going (frozen while swinging so the swing stays straight).
-	if input_dir != Vector2.ZERO and not _swinging:
-		_aim_toward(input_dir, delta)
+	# Turn the spoon toward where you are going (reduced turn speed while swinging so you can still adjust aim).
+	if input_dir != Vector2.ZERO:
+		var turn_mult := 0.35 if _swinging else 1.0
+		_aim_toward(input_dir, delta * turn_mult)
+		if _lunge_left > 0.0:
+			_lunge_dir = facing()
 	_apply_spoon_rotation()
 
 	# The little push forward during a swing.
@@ -222,7 +269,11 @@ func _physics_process(delta: float) -> void:
 		_lunge_left -= delta
 		velocity = _lunge_dir * swing_lunge_speed
 		move_and_slide()
+		if _sweep_active:
+			_try_grab_cube()
 		_update_animation()
+		if _lunge_left <= 0.0:
+			velocity = velocity.limit_length(max_speed * speed_multiplier)   # no sliding after the push
 		return
 
 	if input_dir != Vector2.ZERO:
@@ -237,6 +288,8 @@ func _physics_process(delta: float) -> void:
 		start_dash(input_dir)
 
 	move_and_slide()
+	if _sweep_active:
+		_try_grab_cube()
 	_update_animation()
 
 
@@ -251,6 +304,7 @@ func _apply_spoon_rotation() -> void:
 	var r: float = _base_rot[sprite] + _aim + _tilt + _swing_offset
 	sprite.rotation = r
 	$CollisionShape2D.rotation = _aim - deg_to_rad(head_angle_offset_deg)   # the hitbox turns with the spoon
+	queue_redraw()
 
 
 # ------------------------------------------------------- animation control
@@ -365,3 +419,41 @@ func trigger_dash_shader():
 	var tween := create_tween()
 	tween.tween_method(set_flash, 0.0, 1.0, 0.25)
 	tween.tween_method(set_flash, 1.0, 0.0, 0.2)
+
+
+# ------------------------------------------------------- number above the spoon
+
+func _make_capacity_label() -> void:
+	_cap_label = Label.new()
+	_cap_label.size = Vector2(400, 160)
+	_cap_label.position = Vector2(-200, -spoon_half_length - 280)   # above the spoon, doesn't rotate
+	_cap_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cap_label.add_theme_font_size_override("font_size", 130)
+	_cap_label.add_theme_constant_override("outline_size", 20)
+	_cap_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_cap_label.z_index = 5
+	add_child(_cap_label)
+
+
+func _update_capacity_label() -> void:
+	var left := sugar_holding_capacity - carried_cubes().size()
+	_cap_label.text = "FULL" if left <= 0 else str(left)
+	_cap_label.add_theme_color_override("font_color", Color.ORANGE_RED if left <= 0 else Color.WHITE)
+
+
+# ------------------------------------------------------- reach arc
+
+func _draw() -> void:
+	if not show_reach or stats == null:
+		return
+	if carried_cubes().size() >= sugar_holding_capacity:
+		return   # can't carry any more, so no arc
+	var f := facing()
+	var r := pickup_range + stats.pickup_range_bonus
+	var half := deg_to_rad(reach_arc_deg) * 0.5
+	var a := f.angle()
+	var tip := f * spoon_half_length
+	draw_arc(tip, r, a - half, a + half, 40, reach_line, reach_line_width, true)
+	# red line at the exact middle of the arc: the direction the spoon is facing
+	draw_line(tip + f * (r - reach_mark_length * 0.5), tip + f * (r + reach_mark_length * 0.5),
+		reach_mark, reach_mark_width, true)

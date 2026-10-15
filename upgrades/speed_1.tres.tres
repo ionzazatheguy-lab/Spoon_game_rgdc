@@ -11,6 +11,6 @@ description = "+50 move speed"
 icon = ExtResource("1_7nbyo")
 increment_value = 100.0
 resource_costs = {
-"sugar": 4
+"sugar": 7
 }
 metadata/_custom_type_script = "uid://xvwmocnbawp6"
