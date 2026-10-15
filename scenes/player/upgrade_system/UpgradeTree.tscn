@@ -22,3 +22,4 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ijig4")
 upgrades = Array[ExtResource("2_66866")]([ExtResource("3_5imxa"), ExtResource("4_hba1f"), ExtResource("5_6pitr"), ExtResource("6_p2mjk"), ExtResource("7_long_"), ExtResource("8_tipto"), ExtResource("9_sweet"), ExtResource("10_sweet"), ExtResource("11_sugar"), ExtResource("12_dash")])
+icon_size = 110.0

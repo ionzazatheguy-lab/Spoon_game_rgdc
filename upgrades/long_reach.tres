@@ -7,7 +7,7 @@
 script = ExtResource("1_s")
 id = "long_reach"
 title = "Long Reach"
-description = "Grab cubes from further away (+200 reach)"
+description = "Grab cubes from further away (+91% reach)"
 icon = ExtResource("1_lh4le")
 stat_to_upgrade = 4
 increment_value = 200.0

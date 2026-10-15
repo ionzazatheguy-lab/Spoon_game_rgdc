@@ -1,13 +1,15 @@
 [gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://dogf0f7sowg77"]
 
+[ext_resource type="Texture2D" uid="uid://djgri6g2fw4yi" path="res://upgrades/Cardboard.png" id="1_jkpv6"]
 [ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_s"]
 [ext_resource type="Resource" uid="uid://bgonc4vhpc7xe" path="res://upgrades/long_reach.tres" id="2_p"]
 
 [resource]
 script = ExtResource("1_s")
-id = "tiptoe_1"
-title = "Tiptoe"
-description = "Cubes only panic when you are 150 closer"
+id = "Cardboard_box1"
+title = "Cardboard box"
+description = "Cubes only panic when you are 20% closer to them"
+icon = ExtResource("1_jkpv6")
 stat_to_upgrade = 5
 increment_value = 150.0
 resource_costs = {
