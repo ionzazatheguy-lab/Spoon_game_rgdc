@@ -2,7 +2,7 @@ extends Node2D
 
 const SUGAR_SCENE := preload("res://scenes/sugar/sugar.tscn")
 const SAVE_POINT := preload("res://scenes/save_point/save_point.gd")
-
+@export var debug_sugar_key := true   # F1 = +50 sugar. Untick before releasing!
 @export_group("Saving")
 @export var save_point_offset := Vector2(0, 2350)  # from the pond centre; the pond art ends near y=2000
 @export var save_point_radius := 450.0      # how close you must stand to save
@@ -22,12 +22,19 @@ const SAVE_POINT := preload("res://scenes/save_point/save_point.gd")
 @onready var pond: Pond = $pond
 @onready var player: CharacterBody2D = $player
 @onready var hud_layer: CanvasLayer = $CanvasLayer
-
+@export_group("Dash HUD")
+@export var dash_icon: Texture2D            # drag any upgrade texture here
+@export var dash_icon_size := 160.0
+@export var dash_icon_margin := Vector2(40, 40)   # distance from the bottom-right corner
+var _dash_bar: TextureProgressBar
+var _dash_was_ready := true
 var _hud: Label
 var _spawn_timer := 0.0
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
 	_build_hud()
 	_build_save_point()
 	UpgradeManager.load_game()   # continues from the last save, if there is one
@@ -36,6 +43,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	_update_hud()
 	_spawn_timer += delta
 	var rate := _spawn_rate()
@@ -76,6 +85,18 @@ func _build_hud() -> void:
 	_hud.add_theme_constant_override("outline_size", 10)
 	hud_layer.add_child(_hud)
 	hud_layer.move_child(_hud, 0)  # keep it underneath the upgrade tree and dialogue
+	_dash_bar = TextureProgressBar.new()
+	_dash_bar.texture_under = dash_icon
+	_dash_bar.texture_progress = dash_icon
+	_dash_bar.tint_under = Color(0.25, 0.25, 0.25, 0.85)   # dark version while recharging
+	_dash_bar.fill_mode = TextureProgressBar.FILL_CLOCKWISE
+	_dash_bar.min_value = 0.0
+	_dash_bar.max_value = 1.0
+	_dash_bar.step = 0.001
+	_dash_bar.nine_patch_stretch = true    # makes it the size we set instead of the texture's size
+	_dash_bar.size = Vector2.ONE * dash_icon_size
+	_dash_bar.visible = false
+	hud_layer.add_child(_dash_bar)
 
 
 func _update_hud() -> void:
@@ -86,6 +107,20 @@ func _update_hud() -> void:
 		sugar, carried, cap, "  FULL" if carried >= cap else ""]
 	if player.stats != null and player.stats.has_unlocked_dash:
 		_hud.text += "\nPress Shift to dash(upgrade)"
+	var show_dash: bool = dash_icon != null and player.stats != null and player.stats.has_unlocked_dash
+	_dash_bar.visible = show_dash
+	if show_dash:
+		var vp := get_viewport().get_visible_rect().size
+		_dash_bar.position = vp - _dash_bar.size - dash_icon_margin
+		var f: float = player.dash_ready_fraction()
+		_dash_bar.value = f
+		var is_ready := f >= 1.0
+		if is_ready and not _dash_was_ready:   # just recharged: little pop
+			_dash_bar.pivot_offset = _dash_bar.size * 0.5
+			var t := create_tween()
+			t.tween_property(_dash_bar, "scale", Vector2.ONE * 1.25, 0.08)
+			t.tween_property(_dash_bar, "scale", Vector2.ONE, 0.15)
+		_dash_was_ready = is_ready
 
 
 # ----------------------------------------------------------------- spawning
@@ -116,3 +151,10 @@ func _spawn_cube() -> void:
 		create_tween().tween_property(cube, "scale", Vector2.ONE, 0.3) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		return
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not debug_sugar_key:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
+		UpgradeManager.add_resource("sugar", 50)

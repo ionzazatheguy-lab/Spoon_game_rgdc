@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://vvnta16r5bwx" path="res://scenes/pond/game_scene.gd" id="1_utbpp"]
 [ext_resource type="PackedScene" uid="uid://bdccvvxxi7kc7" path="res://scenes/player/player.tscn" id="1_w5aja"]
 [ext_resource type="Texture2D" uid="uid://4oliswdqn2bv" path="res://assets/Saving/SaveArea.png" id="2_klclm"]
+[ext_resource type="Texture2D" uid="uid://bs4nf4x85up32" path="res://assets/spoon/Dash.png" id="3_07wnp"]
 [ext_resource type="Script" uid="uid://x1ddkwftvgfe" path="res://scenes/pond/pond.gd" id="3_rurhu"]
 [ext_resource type="Script" uid="uid://dhf7qht4ovlrp" path="res://scenes/pond/dialogue_item.gd" id="4_kk2rg"]
 [ext_resource type="Script" uid="uid://csdvm53u1kv2y" path="res://scenes/pond/dialogue_choice.gd" id="5_b5spy"]
@@ -11,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://cqlsa2guersr7" path="res://assets/pond/PondBackUp5ClosedMouth12.png" id="8_471xm"]
 [ext_resource type="Texture2D" uid="uid://b5ib5du7crrxe" path="res://assets/pond/PondBackUp5OpenMouth12.png" id="9_07wnp"]
 [ext_resource type="PackedScene" uid="uid://2d51dva70unu" path="res://scenes/player/upgrade_system/UpgradeTree.tscn" id="10_klclm"]
+[ext_resource type="PackedScene" uid="uid://bsh0om6c6bd83" path="res://scenes/LilyPad/lily_pad.tscn" id="12_471xm"]
 
 [sub_resource type="Resource" id="Resource_rpoj5"]
 script = ExtResource("5_b5spy")
@@ -28,8 +30,7 @@ metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
 [sub_resource type="Resource" id="Resource_mw25s"]
 script = ExtResource("5_b5spy")
 text = "Ok"
-target_line_idx = 1
-is_quit = true
+target_line_idx = 2
 metadata/_custom_type_script = "uid://csdvm53u1kv2y"
 
 [sub_resource type="Resource" id="Resource_utbpp"]
@@ -37,6 +38,20 @@ script = ExtResource("4_kk2rg")
 choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_mw25s")])
 character = ExtResource("6_mw25s")
 text = "hi,I assigned you to feed me sugar cubes,press E to catch sugar cubes and press E to feed them to me,you can  press tab to bring up the upgrade tree and make yourself more efficient"
+metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
+
+[sub_resource type="Resource" id="Resource_bgqqn"]
+script = ExtResource("5_b5spy")
+text = "Ok"
+target_line_idx = 3
+is_quit = true
+metadata/_custom_type_script = "uid://csdvm53u1kv2y"
+
+[sub_resource type="Resource" id="Resource_n2edi"]
+script = ExtResource("4_kk2rg")
+choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_bgqqn")])
+character = ExtResource("6_mw25s")
+text = "The Lily pads can get quite Aggressive ..."
 metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ytjxm"]
@@ -63,9 +78,12 @@ radius = 613.01306
 
 [node name="game_scene" type="Node2D" unique_id=435620856]
 script = ExtResource("1_utbpp")
+debug_sugar_key = false
 save_point_offset = Vector2(3000, 1500)
 save_point_radius = 200.0
 save_point_art = ExtResource("2_klclm")
+dash_icon = ExtResource("3_07wnp")
+dash_icon_margin = Vector2(45.125, 800)
 metadata/_edit_vertical_guides_ = [-29857.0]
 
 [node name="player" parent="." unique_id=1783237340 instance=ExtResource("1_w5aja")]
@@ -77,13 +95,14 @@ swing_sweep = 0.07
 swing_recover = 0.12
 swing_lunge_speed = 900.0
 swing_lunge_time = 0.1
-swing_cooldown = 0.08
+swing_cooldown = 0.0
+reach_arc_deg = 155.0
 
 [node name="pond" type="Area2D" parent="." unique_id=1624306363]
 position = Vector2(-20, 61)
 scale = Vector2(1.265, 1.265)
 script = ExtResource("3_rurhu")
-lines = Array[ExtResource("4_kk2rg")]([SubResource("Resource_lq07f"), SubResource("Resource_utbpp")])
+lines = Array[ExtResource("4_kk2rg")]([SubResource("Resource_lq07f"), SubResource("Resource_utbpp"), SubResource("Resource_n2edi")])
 start_line = 1
 pause_game = true
 border_radius = 1700.0
@@ -107,3 +126,15 @@ debug_color = Color(0.9586449, 0, 0.5286592, 0.41960785)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1810212279]
 zoom = Vector2(0.25, 0.25)
+
+[node name="LilyPad" parent="." unique_id=1472477272 instance=ExtResource("12_471xm")]
+position = Vector2(1088, -525)
+speed = 1000.0
+pad_radius = 500.0
+
+[node name="LilyPad2" parent="." unique_id=1490055402 instance=ExtResource("12_471xm")]
+position = Vector2(-996, -769)
+scale = Vector2(2.083, 2.083)
+speed = 119.61
+pad_radius = 500.0
+spin_deg_per_sec = 1.0

@@ -1,7 +1,13 @@
 extends CharacterBody2D
 
 
-
+@export_group("Value label")
+@export var show_value := true
+@export var value_font_size := 90
+@export var value_offset := Vector2(0, -150)   # above the cube
+var _value_label: Label
+var _shown_value := -1
+var _reach_level := 0.0
 # ------------------------------------------------------------ following (carried)
 @export var follow: FollowBehavior
 @export var target: Node2D
@@ -52,6 +58,7 @@ func _ready() -> void:
 	separation_radius = shape.radius
 	velocity = Vector2.from_angle(randf() * TAU) * wander_speed
 	_set_anim(&"idle")
+	_make_value_label()
 
 
 func _process(delta: float) -> void:
@@ -67,6 +74,8 @@ func _process(delta: float) -> void:
 	else:
 		var rate := lerpf(4.0, 14.0, 1.0 - left / blink_time)   # blinks per second
 		sprite.visible = int(_age * rate * 2.0) % 2 != 0   # on/off blink
+		_update_value_label()
+	_value_label.visible = show_value and sprite.visible   # blinks along with the cube
 	if _age >= lifetime:
 		_dissolve()
 
@@ -83,6 +92,7 @@ func value_for(full_value: int) -> int:
 
 
 func _dissolve() -> void:
+	_value_label.visible = false
 	_dissolving = true
 	is_following = false
 	remove_from_group("sugar_cubes")   # can't be grabbed or counted any more
@@ -105,6 +115,10 @@ func _physics_process(delta: float) -> void:
 		_pond = get_tree().get_first_node_in_group("pond")
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
+		# Prevent the player's physical hitbox from kicking the cube away during lunges
+		if _player is PhysicsBody2D:
+			add_collision_exception_with(_player)
+			_player.add_collision_exception_with(self)
 
 	if is_following:
 		_follow_target()
@@ -220,6 +234,7 @@ func set_highlight(on: bool) -> void:
 
 ## Called by the pond. Flies to the mouth, shrinks, disappears.
 func deliver_to(point: Vector2) -> void:
+	_value_label.visible = false
 	if _delivered:
 		return
 	_delivered = true
@@ -246,3 +261,38 @@ func _set_anim(anim: StringName) -> void:
 	_anim = anim
 	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim):
 		sprite.play(anim)
+
+## Called by the player every frame: 0 = out of reach, 0.45 = in reach, 1 = the cube E/swing would grab.
+func set_reach(level: float) -> void:
+	if is_following or is_equal_approx(level, _reach_level):
+		return
+	_reach_level = level
+	_set_outline(level)
+
+
+func _make_value_label() -> void:
+	_value_label = Label.new()
+	_value_label.size = Vector2(160, 110)
+	_value_label.position = value_offset - _value_label.size * 0.5
+	_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_value_label.add_theme_font_size_override("font_size", value_font_size)
+	_value_label.add_theme_constant_override("outline_size", 16)
+	_value_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_value_label.z_index = 2
+	_value_label.visible = show_value
+	add_child(_value_label)
+
+
+## Shows what the cube is worth right now: green when fresh, red when nearly worthless.
+func _update_value_label() -> void:
+	if _pond == null or _value_label == null:
+		return
+	var full: int = _pond.sugar_per_cube
+	var v := value_for(full)
+	if v == _shown_value:
+		return
+	_shown_value = v
+	_value_label.text = str(v)
+	var t := float(v - 1) / maxf(float(full - 1), 1.0)   # 0 = worst, 1 = fresh
+	_value_label.add_theme_color_override("font_color", Color.from_hsv(lerpf(0.0, 0.33, t), 0.85, 1.0))

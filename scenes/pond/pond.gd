@@ -110,7 +110,7 @@ func _physics_process(_delta: float) -> void:
 		var player := get_tree().get_first_node_in_group("player")
 		if player != null:
 			try_feed(player)
-
+	
 
 ## Border radius in world pixels. Follows the pond's scale, so scaling the node works.
 func border_world_radius() -> float:
@@ -144,9 +144,12 @@ func try_feed(player: Node) -> bool:
 		cube.deliver_to(mouth_position())
 		animated_sprite_2d.play("pond_animation")
 	var combo := cubes.size() >= combo_min_cubes
+	var bonus := 0
 	if combo:
-		total += combo_bonus_per_cube * cubes.size()
+		bonus = combo_bonus_per_cube * cubes.size()
+		total += bonus
 		_show_combo(total)
+	_show_gain(total, bonus)
 	UpgradeManager.add_resource("sugar", total)
 	player.pop()
 	fed.emit(cubes.size())
@@ -196,3 +199,24 @@ func _show_combo(gained: int) -> void:
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	t.tween_property(label, "modulate:a", 0.0, 0.4).set_delay(1.2)
 	t.chain().tween_callback(layer.queue_free)
+## "+12" (or "+12  combo +4") floating up above the pond's mouth.
+func _show_gain(total: int, bonus: int) -> void:
+	var label := Label.new()
+	label.text = "+%d" % total
+	if bonus > 0:
+		label.text += "\ncombo +%d" % bonus
+	label.size = Vector2(700, 300)
+	label.position = mouth_offset - Vector2(350, 420)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 130)
+	label.add_theme_constant_override("outline_size", 20)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_color_override("font_color", Color.ORANGE if bonus > 0 else Color.GOLD)
+	label.z_index = 10
+	add_child(label)
+
+	var t := create_tween().set_parallel(true)
+	t.tween_property(label, "position:y", label.position.y - 160.0, 1.0) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.tween_property(label, "modulate:a", 0.0, 0.4).set_delay(0.7)
+	t.chain().tween_callback(label.queue_free)
