@@ -37,7 +37,7 @@ metadata/_custom_type_script = "uid://csdvm53u1kv2y"
 script = ExtResource("4_kk2rg")
 choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_mw25s")])
 character = ExtResource("6_mw25s")
-text = "hi,I assigned you to feed me sugar cubes,press E to catch sugar cubes and press E to feed them to me,you can  press tab to bring up the upgrade tree and make yourself more efficient,hover over an upgrade to read their description"
+text = "hi,I assigned you to feed me sugar cubes,press left click to catch sugar cubes and press left click to feed them to me,you can  press tab to bring up the upgrade tree and make yourself more efficient,hover over an upgrade to read their description"
 metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
 
 [sub_resource type="Resource" id="Resource_bgqqn"]

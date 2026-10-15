@@ -69,7 +69,7 @@ func try_save(player: Node2D) -> bool:
 
 
 func _set_label_default() -> void:
-	_label.text = "SAVE\n[E]"
+	_label.text = "SAVE\n[Mouse left click]"
 
 
 ## Shows "Saved!" briefly. If the label is hidden, the drawing does a little pop instead.
