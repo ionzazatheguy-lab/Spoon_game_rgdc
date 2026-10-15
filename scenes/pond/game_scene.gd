@@ -79,7 +79,9 @@ func _build_save_point() -> void:
 
 func _build_hud() -> void:
 	_hud = Label.new()
-	_hud.position = Vector2(30, 20)
+	_hud.position = Vector2(60, 30)
+	_hud.custom_minimum_size = Vector2(1200, 0)
+	_hud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hud.add_theme_font_size_override("font_size", 40)
 	_hud.add_theme_color_override("font_outline_color", Color.BLACK)
 	_hud.add_theme_constant_override("outline_size", 10)
