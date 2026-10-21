@@ -221,6 +221,7 @@ func _follow_target() -> void:
 
 ## Called by the player when E is pressed close enough.
 func pick_up(by: Node2D) -> void:
+	SoundEffects.play(SoundEffects.catch_cube)
 	target = by
 	is_following = true
 	set_highlight(false)

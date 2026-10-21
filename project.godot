@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 UpgradeManager="*uid://pavx3t4cq444"
+SoundEffects="*uid://dx6hw1gi6xstv"
 
 [display]
 
