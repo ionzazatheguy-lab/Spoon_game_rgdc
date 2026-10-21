@@ -42,3 +42,7 @@ func _bounce_off_border() -> void:
 	global_position = centre + n_out * limit
 	if velocity.dot(n_out) > 0.0:
 		velocity = velocity.bounce(-n_out)
+
+
+func _on_timer_timeout() -> void:
+	self.queue_free()
