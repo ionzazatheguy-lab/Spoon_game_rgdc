@@ -217,6 +217,7 @@ func start_dash(dir: Vector2):
 		is_dashing = true
 		dash_direction = dir.normalized()
 		trigger_dash_shader()
+		SoundEffects.play(SoundEffects.dash)
 		await get_tree().create_timer(stats.dash_duration).timeout
 
 		is_dashing = false

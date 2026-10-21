@@ -104,7 +104,7 @@ script = ExtResource("3_rurhu")
 lines = Array[ExtResource("4_kk2rg")]([SubResource("Resource_lq07f"), SubResource("Resource_utbpp"), SubResource("Resource_n2edi")])
 start_line = 1
 pause_game = true
-border_radius = 1700.0
+border_radius = 1500.0
 show_border = false
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="pond" unique_id=444968417]

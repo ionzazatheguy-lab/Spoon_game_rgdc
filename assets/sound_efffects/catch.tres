@@ -1,0 +1,13 @@
+[gd_resource type="AudioStreamRandomizer" format=3 uid="uid://bt6blras1qr6t"]
+
+[ext_resource type="AudioStream" uid="uid://b2r5se175ajbi" path="res://assets/sound_efffects/Catch ver.1.wav" id="1_t6vgo"]
+[ext_resource type="AudioStream" uid="uid://dhroensn0gkcn" path="res://assets/sound_efffects/Catch ver.2.wav" id="2_shnmc"]
+[ext_resource type="AudioStream" uid="uid://bexlaxkt8q6uk" path="res://assets/sound_efffects/Catch ver.3.wav" id="3_gujqt"]
+
+[resource]
+random_pitch = 1.0656005
+random_volume_offset_db = 2.0
+streams_count = 3
+stream_0/stream = ExtResource("1_t6vgo")
+stream_1/stream = ExtResource("2_shnmc")
+stream_2/stream = ExtResource("3_gujqt")
