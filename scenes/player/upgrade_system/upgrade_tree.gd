@@ -148,7 +148,7 @@ func _refresh() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))   # dims the game so the tree is readable
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.25))   # was 0.55
 	for u in upgrades:
 		if not _buttons.has(u.id) or not _buttons[u.id].visible:
 			continue

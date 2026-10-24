@@ -12,7 +12,9 @@
 [ext_resource type="Texture2D" uid="uid://cqlsa2guersr7" path="res://assets/pond/PondBackUp5ClosedMouth12.png" id="8_471xm"]
 [ext_resource type="Texture2D" uid="uid://b5ib5du7crrxe" path="res://assets/pond/PondBackUp5OpenMouth12.png" id="9_07wnp"]
 [ext_resource type="PackedScene" uid="uid://2d51dva70unu" path="res://scenes/player/upgrade_system/UpgradeTree.tscn" id="10_klclm"]
+[ext_resource type="Texture2D" uid="uid://wwoht3y0cpnp" path="res://assets/Background/Grass.png" id="11_bgqqn"]
 [ext_resource type="PackedScene" uid="uid://bsh0om6c6bd83" path="res://scenes/LilyPad/lily_pad.tscn" id="12_471xm"]
+[ext_resource type="Texture2D" uid="uid://ded8sbxg3hjjs" path="res://assets/Background/Grass2.png" id="15_n2edi"]
 
 [sub_resource type="Resource" id="Resource_rpoj5"]
 script = ExtResource("5_b5spy")
@@ -97,6 +99,9 @@ swing_lunge_time = 0.1
 swing_cooldown = 0.0
 reach_arc_deg = 155.0
 
+[node name="StarPop" parent="player" index="2" unique_id=1912169214]
+emitting = false
+
 [node name="pond" type="Area2D" parent="." unique_id=1624306363]
 position = Vector2(-20, 61)
 scale = Vector2(1.265, 1.265)
@@ -116,6 +121,16 @@ frame_progress = 1.0
 position = Vector2(-220, 117)
 shape = SubResource("CircleShape2D_54q7f")
 debug_color = Color(0.9586449, 0, 0.5286592, 0.41960785)
+
+[node name="Illustration202610243" type="Sprite2D" parent="pond" unique_id=630169453]
+z_index = -1
+position = Vector2(28.853973, -59.28868)
+scale = Vector2(6.1098824, 3.4355733)
+
+[node name="Grass" type="Sprite2D" parent="pond" unique_id=2106886616]
+z_index = -1
+position = Vector2(-112.25297, -237.15416)
+texture = ExtResource("11_bgqqn")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1295166646]
 
@@ -137,3 +152,11 @@ scale = Vector2(2.083, 2.083)
 speed = 119.61
 pad_radius = 500.0
 spin_deg_per_sec = 1.0
+
+[node name="Grass2" type="Sprite2D" parent="." unique_id=1314725803]
+z_index = -1
+position = Vector2(-1.500021, 0.5002594)
+scale = Vector2(3.4348996, 3.0372715)
+texture = ExtResource("15_n2edi")
+
+[editable path="player"]
