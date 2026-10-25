@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://cnl5hu8x404li"]
+
+[ext_resource type="Script" uid="uid://cw0ygkk83qtta" path="res://scenes/menus/credits.gd" id="1_credits"]
+[ext_resource type="Resource" uid="uid://sek8lqipobyq" path="res://config/credits/credits_config.tres" id="2_config"]
+
+[node name="Credits" type="Control" unique_id=1802442950]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_credits")
+config = ExtResource("2_config")

@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/menus/slideshow.gd" id="1_show"]
+
+[node name="EndingSlideshow" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_show")
+captions = PackedStringArray("The pond is full.", "Thank you for playing!")
+next_scene = "res://scenes/menus/credits.tscn"
+music_track = "ending"

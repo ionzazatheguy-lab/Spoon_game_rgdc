@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="spoon_game"
-run/main_scene="uid://dxddor174t8lw"
+run/main_scene="res://scenes/menus/intro_slideshow.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/bg_color=Color(0.8906634, 0.26433554, 0.6565708, 1)
 config/icon="res://icon.svg"
@@ -20,6 +20,10 @@ config/icon="res://icon.svg"
 
 UpgradeManager="*uid://pavx3t4cq444"
 SoundEffects="*uid://dx6hw1gi6xstv"
+EventBus="*uid://ch2a18drwlydj"
+SettingsManager="*uid://dq5dws4a4qgyl"
+AudioManager="*uid://ti84266d26mc"
+GameFlow="*uid://b7y5pie636ymr"
 
 [display]
 
