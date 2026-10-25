@@ -33,6 +33,10 @@ var _spawn_timer := 0.0
 
 
 func _ready() -> void:
+	GameFlow.end_game()
+	
+	add_child(preload("res://scenes/menus/pause_menu.tscn").instantiate())
+	AudioManager.play_music("game")
 	if Engine.is_editor_hint():
 		return
 	_build_hud()
@@ -40,6 +44,7 @@ func _ready() -> void:
 	UpgradeManager.load_game()   # continues from the last save, if there is one
 	await get_tree().process_frame
 	pond.talk()
+
 
 
 func _process(delta: float) -> void:
