@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://cixg0hlq4ffkm"]
+
+[ext_resource type="Script" uid="uid://dhlrhndufsmai" path="res://scenes/stealer_enemy/stealer.gd" id="1_e3p2t"]
+[ext_resource type="Texture2D" uid="uid://c2c8f5iyrctun" path="res://assets/sugar/SugarCubesSCARY.png" id="1_e7b01"]
+[ext_resource type="Texture2D" uid="uid://didpsyy8dk8aq" path="res://icon.svg" id="3_1scqj"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_54q7f"]
+radius = 384.0013
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ytjxm"]
+radius = 513.0624
+
+[node name="stealer" type="Area2D" unique_id=423989235 groups=["stealer"]]
+collision_mask = 2
+script = ExtResource("1_e3p2t")
+screen_margin = 100.0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=806799413]
+scale = Vector2(2, 2)
+texture = ExtResource("1_e7b01")
+flip_h = true
+
+[node name="warning_icon" type="Sprite2D" parent="." unique_id=1661589833]
+modulate = Color(1, 0, 0, 1)
+scale = Vector2(4.3999996, 1)
+texture = ExtResource("3_1scqj")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=812849274]
+shape = SubResource("CircleShape2D_54q7f")
+
+[node name="parryzone" type="Area2D" parent="." unique_id=1764783929]
+collision_layer = 0
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="parryzone" unique_id=1570302480]
+shape = SubResource("CircleShape2D_ytjxm")
+debug_color = Color(0.97390443, 0, 0.4340493, 0.41960785)
