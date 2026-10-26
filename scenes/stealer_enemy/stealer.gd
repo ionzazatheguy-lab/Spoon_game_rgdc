@@ -15,7 +15,7 @@ extends Area2D
 
 enum State { WARNING, LAUNCHED, PARRIED }
 
-@export var spawn_radius := 4000.0
+@export var spawn_margin := 200.0   # how far outside the screen edge to spawn
 @export var warning_time := 1.0
 @export var launch_speed := 2500.0
 @export var parried_speed_mult := 1.3
@@ -40,12 +40,10 @@ var player: Node2D
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 
-	# Random point ON the 4000px circle around (0, 0):
-	global_position = Vector2.from_angle(randf() * TAU) * spawn_radius
-	# Want anywhere INSIDE the circle instead? Use this line:
-	# global_position = Vector2.from_angle(randf() * TAU) * spawn_radius * sqrt(randf())
-
-	# Aim ONCE, when the warning starts. After this the enemy never follows the player.
+	var view := get_viewport()
+	var rect: Rect2 = view.get_canvas_transform().affine_inverse() * view.get_visible_rect()
+	var radius := rect.size.length() * 0.5 + spawn_margin   # just beyond the screen corners
+	global_position = rect.get_center() + Vector2.from_angle(randf() * TAU) * radius
 	if is_instance_valid(player):
 		direction = (player.global_position - global_position).normalized()
 	rotation = direction.angle()
@@ -145,10 +143,9 @@ func _on_zone_exited(other: Node) -> void:
 
 func _on_hit(other: Node) -> void:
 	print("hit: ", other.name, " groups: ", other.get_groups())
-	if other.is_in_group("sugar_cube"):
-		var cube := other.get_parent()   # seperation_area is a child of the actual cube
-		if cube.has_method("die"):
-			cube.die()
-		else:
-			cube.queue_free()
+	if other.is_in_group("sugar_cubes"):
+		
+		
+		
+		other.queue_free()
 	
