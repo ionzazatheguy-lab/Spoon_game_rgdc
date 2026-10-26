@@ -13,8 +13,6 @@
 [ext_resource type="Texture2D" uid="uid://b5ib5du7crrxe" path="res://assets/pond/PondBackUp5OpenMouth12.png" id="9_07wnp"]
 [ext_resource type="PackedScene" uid="uid://2d51dva70unu" path="res://scenes/player/upgrade_system/UpgradeTree.tscn" id="10_klclm"]
 [ext_resource type="Texture2D" uid="uid://wwoht3y0cpnp" path="res://assets/Background/Grass.png" id="11_bgqqn"]
-[ext_resource type="PackedScene" uid="uid://bsh0om6c6bd83" path="res://scenes/LilyPad/lily_pad.tscn" id="12_471xm"]
-[ext_resource type="Texture2D" uid="uid://ded8sbxg3hjjs" path="res://assets/Background/Grass2.png" id="15_n2edi"]
 
 [sub_resource type="Resource" id="Resource_rpoj5"]
 script = ExtResource("5_b5spy")
@@ -83,19 +81,22 @@ script = ExtResource("1_utbpp")
 save_point_offset = Vector2(3000, 1500)
 save_point_radius = 200.0
 save_point_art = ExtResource("2_klclm")
+max_lilypads = 6
+lilypad_spawn_interval = 1.5
+lifetime_sugars_for_lilypad_spawning = 15
 dash_icon = ExtResource("3_07wnp")
 dash_icon_margin = Vector2(45.125, 800)
 metadata/_edit_vertical_guides_ = [-29857.0]
 
 [node name="player" parent="." unique_id=1783237340 instance=ExtResource("1_w5aja")]
+swing_lunge_speed = 900.0
+swing_lunge_time = 0.1
 friction = 1000.0
 turn_speed = 22.0
 swing_arc_deg = 110.0
 swing_windup = 0.04
 swing_sweep = 0.07
 swing_recover = 0.12
-swing_lunge_speed = 900.0
-swing_lunge_time = 0.1
 swing_cooldown = 0.0
 reach_arc_deg = 155.0
 
@@ -140,23 +141,5 @@ texture = ExtResource("11_bgqqn")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1810212279]
 zoom = Vector2(0.25, 0.25)
-
-[node name="LilyPad" parent="." unique_id=1472477272 instance=ExtResource("12_471xm")]
-position = Vector2(1088, -525)
-speed = 1000.0
-pad_radius = 500.0
-
-[node name="LilyPad2" parent="." unique_id=1490055402 instance=ExtResource("12_471xm")]
-position = Vector2(-996, -769)
-scale = Vector2(2.083, 2.083)
-speed = 119.61
-pad_radius = 500.0
-spin_deg_per_sec = 1.0
-
-[node name="Grass2" type="Sprite2D" parent="." unique_id=1314725803]
-z_index = -1
-position = Vector2(-1.500021, 0.5002594)
-scale = Vector2(3.4348996, 3.0372715)
-texture = ExtResource("15_n2edi")
 
 [editable path="player"]

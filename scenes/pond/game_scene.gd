@@ -1,6 +1,7 @@
 extends Node2D
 
 const SUGAR_SCENE := preload("res://scenes/sugar/sugar.tscn")
+const LILYPAD_SCENE := preload("res://scenes/LilyPad/lily_pad.tscn")
 const SAVE_POINT := preload("res://scenes/save_point/save_point.gd")
 @export var debug_sugar_key := true   # F1 = +50 sugar. Untick before releasing!
 @export_group("Saving")
@@ -18,6 +19,14 @@ const SAVE_POINT := preload("res://scenes/save_point/save_point.gd")
 @export var border_margin := 200.0         # stay this far inside the pond border
 @export var keep_clear_of_mouth := 500.0   # never spawn this close to the mouth
 @export var keep_clear_of_player := 700.0  # ...or this close to the spoon
+
+@export_group("Lilypad Spawning")
+@export var max_lilypads := 5
+@export var lilypad_spawn_interval := 4.0 # seconds between spawn checks
+var _lilypad_spawn_timer := 0.0
+
+@export_group("spawn_timings")
+@export var lifetime_sugars_for_lilypad_spawning:int = 25
 
 @onready var pond: Pond = $pond
 @onready var player: CharacterBody2D = $player
@@ -51,13 +60,23 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	_update_hud()
+	
+	# --- Sugar Spawning ---
 	_spawn_timer += delta
 	var rate := _spawn_rate()
 	if _spawn_timer >= spawn_interval / rate:
 		_spawn_timer = 0.0
-		# Sugar Bloom also raises how many cubes can lie around (+4 per +100% rate)
 		if _free_cube_count() < max_free_cubes + int((rate - 1.0) * 4.0):
 			_spawn_cube()
+
+	# --- Lily Pad Spawning ---
+	_lilypad_spawn_timer += delta
+	if _lilypad_spawn_timer >= lilypad_spawn_interval:
+		_lilypad_spawn_timer = 0.0
+		
+		
+		if _get_lilypad_count() < max_lilypads and UpgradeManager.lifetime_resources["sugar"]>= lifetime_sugars_for_lilypad_spawning:
+			_spawn_lilypads()
 
 
 ## 1.0 normally; the Sugar Bloom upgrade raises it.
@@ -140,25 +159,72 @@ func _free_cube_count() -> int:
 	return n
 
 
+
+# 1. The Spawning Function
 func _spawn_cube() -> void:
+	var pos_variant = _get_random_spawn_position()
+	
+	# If no valid position was found within 30 tries, stop here
+	if pos_variant == null:
+		return
+	
+	var pos: Vector2 = pos_variant
+	
+	# Actual spawning and animation logic
+	var cube := SUGAR_SCENE.instantiate()
+	cube.z_index = 1
+	add_child(cube)
+	cube.global_position = pos
+	cube.scale = Vector2.ZERO
+	create_tween().tween_property(cube, "scale", Vector2.ONE, 0.5) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# 2. The Position-Checking Function
+func _get_random_spawn_position() -> Variant:
 	var mouth := pond.mouth_position()
 	var max_dist: float = pond.border_world_radius() - border_margin
+	
 	for i in 30:
-		var pos: Vector2 = pond.border_center() + Vector2.from_angle(randf() * TAU) \
-			* randf_range(spawn_min_distance, max_dist)
+		# Note: Ensure the minus (-) here is intentional or if it should be a multiplication (*)
+		var distance := randf_range(spawn_min_distance, max_dist)
+		var pos: Vector2 = pond.border_center() + Vector2.from_angle(randf() * TAU) * distance
+			
 		if pos.distance_to(mouth) < keep_clear_of_mouth:
 			continue
 		if pos.distance_to(player.global_position) < keep_clear_of_player:
 			continue
-		var cube := SUGAR_SCENE.instantiate()
-		cube.z_index = 1
-		add_child(cube)
-		cube.global_position = pos
-		cube.scale = Vector2.ZERO
-		create_tween().tween_property(cube, "scale", Vector2.ONE, 0.3) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		return
+			
+		# Return the first valid position found
+		return pos
+		
+	# Returns null if all 30 attempts fail
+	return null
 
+func _spawn_lilypads() -> void:
+	var pos_variant = _get_random_spawn_position()
+		
+		# If no valid position was found within 30 tries, stop here
+	if pos_variant == null:
+		return
+		
+	var pos: Vector2 = pos_variant
+	var lily_pad := LILYPAD_SCENE.instantiate()
+	var random_scale = randf_range(1.0 , 2.0)
+	lily_pad.z_index = 1
+	add_child(lily_pad)
+	lily_pad.global_position = pos
+	lily_pad.scale = Vector2.ZERO
+	
+	var tween = create_tween().tween_property(lily_pad, "scale", Vector2.ONE * random_scale, 0.3) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		
+	tween.finished.connect(func():
+		lily_pad.enable_collision())
+	
+	
+func _get_lilypad_count() -> int:
+	return get_tree().get_nodes_in_group("lilypads").size()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not debug_sugar_key:
