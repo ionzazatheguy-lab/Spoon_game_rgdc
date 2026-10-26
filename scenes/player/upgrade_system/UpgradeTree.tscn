@@ -12,6 +12,10 @@
 [ext_resource type="Resource" uid="uid://ducj7b2em0ruc" path="res://upgrades/sweet_tooth.tres" id="10_sweet"]
 [ext_resource type="Resource" uid="uid://lsswckvrddi3" path="res://upgrades/sugar_bloom.tres" id="11_sugar"]
 [ext_resource type="Resource" uid="uid://kwxixywowt8p" path="res://upgrades/dash.tres" id="12_dash"]
+[ext_resource type="Resource" uid="uid://ba5vs7f0n5drp" path="res://upgrades/golden_sugar.tres" id="13_rd55h"]
+[ext_resource type="Resource" path="res://upgrades/magnetic_field.tres" id="14_x7ekr"]
+[ext_resource type="Resource" path="res://upgrades/speed_3.tres" id="15_immqp"]
+[ext_resource type="Resource" path="res://upgrades/sweet_tooth_2.tres" id="16_ailoh"]
 
 [node name="UpgradeTree" type="Control" unique_id=1031037791]
 layout_mode = 3
@@ -21,4 +25,5 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ijig4")
-upgrades = Array[ExtResource("2_66866")]([ExtResource("3_5imxa"), ExtResource("4_hba1f"), ExtResource("5_6pitr"), ExtResource("6_p2mjk"), ExtResource("7_long_"), ExtResource("8_tipto"), ExtResource("9_sweet"), ExtResource("10_sweet"), ExtResource("11_sugar"), ExtResource("12_dash")])
+upgrades = Array[ExtResource("2_66866")]([ExtResource("3_5imxa"), ExtResource("4_hba1f"), ExtResource("5_6pitr"), ExtResource("6_p2mjk"), ExtResource("7_long_"), ExtResource("8_tipto"), ExtResource("9_sweet"), ExtResource("10_sweet"), ExtResource("11_sugar"), ExtResource("12_dash"), ExtResource("13_rd55h"), ExtResource("14_x7ekr"), ExtResource("15_immqp"), ExtResource("16_ailoh")])
+tab_names = ["Upgrades", "Advanced", null]

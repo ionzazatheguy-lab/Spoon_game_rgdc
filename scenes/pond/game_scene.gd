@@ -50,7 +50,7 @@ var _spawn_timer := 0.0
 
 
 func _ready() -> void:
-	GameFlow.end_game()
+	
 	
 	add_child(preload("res://scenes/menus/pause_menu.tscn").instantiate())
 	AudioManager.play_music("game")
@@ -246,7 +246,6 @@ func spawn_stealer() -> void:
 	var stealer := STEALER_SCENE.instantiate()
 	add_child(stealer)                # _ready() runs here and sets position + aim
 	stealer.add_to_group("stealer")
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not debug_sugar_key:

@@ -13,9 +13,9 @@ extends Control
 ## ...and every upgrade on the earlier tabs bought.
 @export var extra_tabs_need_all_previous := true
 
-const BTN_SIZE := Vector2(380, 160)
-const ICON_SIZE := 130                # max icon size, raise it for bigger art
-const GAP := Vector2(80, 30)
+const BTN_SIZE := Vector2(240, 50)
+const ICON_SIZE := 110                # max icon size, raise it for bigger art
+const GAP := Vector2(70, 24)
 const ORIGIN := Vector2(150, 200)   # leaves room for the HUD text at the top
 
 var _buttons := {}
@@ -24,6 +24,7 @@ var _next_row := 0.0
 var _tab := 0
 var _tab_buttons: Array[Button] = []
 var _lock_label: Label
+var _content: Control   # holds all the upgrade buttons so the whole tree can shrink to fit the screen
 var _seen_tabs := { 0: true }
 
 
@@ -31,7 +32,12 @@ func _ready() -> void:
 	visible = false
 	UpgradeManager.register_upgrades(upgrades)   # lets the save file find upgrades by id
 	_compute_layout()
+	_content = Control.new()
+	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_content.draw.connect(_draw_lines)
+	add_child(_content)
 	_build_tabs()
+	resized.connect(_fit)
 
 	for u in upgrades:
 		var b := Button.new()
@@ -52,7 +58,7 @@ func _ready() -> void:
 		b.focus_mode = Control.FOCUS_NONE  # otherwise Tab is eaten by the focused button
 		b.add_theme_font_size_override("font_size", 22)
 		b.pressed.connect(func(): UpgradeManager.purchase_upgrade(u, UpgradeManager.resources))
-		add_child(b)
+		_content.add_child(b)
 		_buttons[u.id] = b
 
 	UpgradeManager.upgrade_unlocked.connect(func(_u): _refresh())
@@ -273,11 +279,34 @@ func _refresh() -> void:
 			var owned: bool = UpgradeManager.is_unlocked(u)
 			b.disabled = owned or not UpgradeManager.can_unlock(u, UpgradeManager.resources)
 			b.modulate = Color.LIME_GREEN if owned else Color.WHITE
+	_fit()
 	queue_redraw()
+	_content.queue_redraw()
+
+
+## Shrinks the whole tree (never enlarges it) so the current tab always fits on screen.
+func _fit() -> void:
+	if _content == null:
+		return
+	var right := ORIGIN.x + BTN_SIZE.x
+	var bottom := ORIGIN.y + BTN_SIZE.y
+	for u in upgrades:
+		if u.tab == _tab and _pos.has(u.id):
+			right = maxf(right, _pos[u.id].x + BTN_SIZE.x)
+			bottom = maxf(bottom, _pos[u.id].y + BTN_SIZE.y)
+	var fit_w := (size.x - ORIGIN.x - 60.0) / (right - ORIGIN.x)
+	var fit_h := (size.y - ORIGIN.y - 40.0) / (bottom - ORIGIN.y)
+	var s := clampf(minf(fit_w, fit_h), 0.3, 1.0)
+	_content.pivot_offset = ORIGIN   # scale around the top-left of the tree
+	_content.scale = Vector2(s, s)
 
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))   # dims the game so the tree is readable
+
+
+## The lines between upgrades (drawn on the scaled content so they match the buttons).
+func _draw_lines() -> void:
 	for u in upgrades:
 		if not _buttons[u.id].visible:
 			continue
@@ -286,4 +315,4 @@ func _draw() -> void:
 				var from: Vector2 = _pos[p.id] + Vector2(BTN_SIZE.x, BTN_SIZE.y / 2)
 				var to: Vector2 = _pos[u.id] + Vector2(0, BTN_SIZE.y / 2)
 				var c := Color.LIME_GREEN if UpgradeManager.is_unlocked(p) else Color.GRAY
-				draw_line(from, to, c, 4.0)
+				_content.draw_line(from, to, c, 4.0)

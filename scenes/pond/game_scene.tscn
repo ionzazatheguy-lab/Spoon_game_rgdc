@@ -166,10 +166,11 @@ offset_top = -1859.0
 offset_right = 2316.0
 offset_bottom = -1827.0
 scale = Vector2(7.5, 7.5)
-max_value = 10000.0
+max_value = 5000.0
 texture_under = ExtResource("15_pjgw2")
 texture_progress = ExtResource("16_mwix2")
 script = ExtResource("17_pjgw2")
+target_lifetime_sugar = 5000
 
 [node name="Label" type="Label" parent="ProgressBar" unique_id=14163519]
 layout_mode = 0
