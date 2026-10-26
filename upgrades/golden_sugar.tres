@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://ba5vs7f0n5drp"]
+
+[ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_s"]
+[ext_resource type="Resource" path="res://upgrades/sweet_tooth_2.tres" id="2_p"]
+[ext_resource type="Resource" path="res://upgrades/magnetic_field.tres" id="3_p"]
+
+[resource]
+script = ExtResource("1_s")
+id = "golden_sugar"
+title = "Golden Sugar"
+description = "15% of new cubes are golden and worth 5x"
+stat_to_upgrade = 10
+increment_value = 15.0
+resource_costs = {
+"sugar": 200
+}
+prerequisites = Array[ExtResource("1_s")]([ExtResource("2_p"), ExtResource("3_p")])
+tier = 1
+tab = 1

@@ -13,7 +13,7 @@ config_version=5
 config/name="spoon_game"
 run/main_scene="res://scenes/menus/intro_slideshow.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
-boot_splash/bg_color=Color(0.8906634, 0.26433554, 0.6565708, 1)
+boot_splash/image="uid://ci1xuhp6i7ot4"
 config/icon="res://icon.svg"
 
 [autoload]
