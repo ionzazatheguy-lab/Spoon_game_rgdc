@@ -8,8 +8,8 @@ extends Control
 @export_group("Tabs")
 ## Names of the tabs, in order. An upgrade's "Tab" number picks which one it lives on.
 @export var tab_names: PackedStringArray = ["Upgrades", "Advanced"]
-## Every tab AFTER the first needs this many cubes fed to the pond in total...
-@export var cubes_needed_for_extra_tabs := 1000
+## Every tab AFTER the first needs this much sugar gained in total (spending it doesn't count against you)...
+@export var sugar_needed_for_extra_tabs := 1000
 ## ...and every upgrade on the earlier tabs bought.
 @export var extra_tabs_need_all_previous := true
 
@@ -102,7 +102,7 @@ func _select_tab(i: int) -> void:
 func _tab_unlocked(i: int) -> bool:
 	if i <= 0:
 		return true
-	if UpgradeManager.cubes_fed < cubes_needed_for_extra_tabs:
+	if UpgradeManager.sugar_earned() < sugar_needed_for_extra_tabs:
 		return false
 	return not extra_tabs_need_all_previous or _owned_before(i) >= _total_before(i)
 
@@ -125,8 +125,8 @@ func _owned_before(i: int) -> int:
 
 func _lock_text(i: int) -> String:
 	var lines: Array[String] = ["\"%s\" is locked" % tab_names[i], ""]
-	lines.append("Feed %d cubes to the pond:  %d / %d" % [cubes_needed_for_extra_tabs,
-		mini(UpgradeManager.cubes_fed, cubes_needed_for_extra_tabs), cubes_needed_for_extra_tabs])
+	lines.append("Gain %d sugar in total:  %d / %d" % [sugar_needed_for_extra_tabs,
+		mini(UpgradeManager.sugar_earned(), sugar_needed_for_extra_tabs), sugar_needed_for_extra_tabs])
 	if extra_tabs_need_all_previous:
 		lines.append("Buy every upgrade on \"%s\":  %d / %d" % [tab_names[0], _owned_before(i), _total_before(i)])
 	return "\n".join(lines)
@@ -266,7 +266,7 @@ func _refresh() -> void:
 
 	for u in upgrades:
 		var b: Button = _buttons[u.id]
-		var show_btn: bool = tab_open and u.tab == _tab and _is_visible_in_tree(u)
+		var show_btn := tab_open and u.tab == _tab and _is_visible_in_tree(u)
 		b.visible = show_btn
 		if show_btn:
 			b.position = _pos[u.id]

@@ -10,17 +10,21 @@ const SAVE_VERSION := 1
 var player_stats: PlayerStats
 var unlocked_upgrade_ids: Dictionary = {}
 var resources: Dictionary = { "sugar": 0 }
-var cubes_fed := 0
+## Everything ever gained. Spending doesn't lower it. The second upgrade tab unlocks from this.
 var lifetime_resources: Dictionary = { "sugar": 0 }
 var _catalog: Dictionary = {}   # id -> UpgradeResource, filled by the upgrade tree
 
-func add_cubes_fed(n: int) -> void:
-	cubes_fed += n
-	resources_changed.emit()
+
 func add_resource(res: String, amount: int) -> void:
 	resources[res] = resources.get(res, 0) + amount
-	lifetime_resources[res] = lifetime_resources.get(res, 0) + amount
+	if amount > 0:
+		lifetime_resources[res] = lifetime_resources.get(res, 0) + amount
 	resources_changed.emit()
+
+
+## Total sugar gained so far (what the second tab checks).
+func sugar_earned() -> int:
+	return int(lifetime_resources.get("sugar", 0))
 
 
 func is_unlocked(upgrade: UpgradeResource) -> bool:
@@ -61,13 +65,18 @@ func register_upgrades(list: Array[UpgradeResource]) -> void:
 
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
+
+
+## Wipes the save file (New Game).
 func delete_save() -> void:
 	if has_save():
 		DirAccess.remove_absolute(SAVE_PATH)
 
+
+## Forgets everything earned so far, so a new run starts from zero.
 func reset_progress() -> void:
 	resources = { "sugar": 0 }
-	cubes_fed = 0
+	lifetime_resources = { "sugar": 0 }
 	unlocked_upgrade_ids.clear()
 	resources_changed.emit()
 
@@ -78,7 +87,6 @@ func save_game() -> bool:
 		"resources": resources,
 		"lifetime_resources": lifetime_resources,
 		"upgrades": unlocked_upgrade_ids.keys(),   # keeps purchase order
-		"cubes_fed": cubes_fed,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -103,17 +111,15 @@ func load_game() -> bool:
 		return false
 
 	resources = { "sugar": 0 }
-	cubes_fed = int(parsed.get("cubes_fed", 0))
 	var saved_res: Dictionary = parsed.get("resources", {})
 	for k in saved_res:
 		resources[k] = int(saved_res[k])   # JSON stores numbers as floats
-		
-	
+
 	lifetime_resources = { "sugar": 0 }
 	var saved_lifetime: Dictionary = parsed.get("lifetime_resources", {})
 	for k in saved_lifetime:
 		lifetime_resources[k] = int(saved_lifetime[k])
-	
+
 	unlocked_upgrade_ids.clear()
 	for id in parsed.get("upgrades", []):
 		var u: UpgradeResource = _catalog.get(id)
