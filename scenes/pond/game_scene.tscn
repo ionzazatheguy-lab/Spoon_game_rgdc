@@ -89,6 +89,7 @@ save_point_art = ExtResource("2_klclm")
 max_lilypads = 6
 lilypad_spawn_interval = 1.5
 lifetime_sugars_for_lilypad_spawning = 15
+lifetime_sugars_for_stealer_spawning = 75
 dash_icon = ExtResource("3_07wnp")
 dash_icon_margin = Vector2(45.125, 800)
 metadata/_edit_vertical_guides_ = [-29857.0]
