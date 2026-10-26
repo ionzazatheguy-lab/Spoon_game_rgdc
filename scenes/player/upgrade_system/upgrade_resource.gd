@@ -42,3 +42,6 @@ enum StatType {
 @export var tier: int = 0
 ## Grid position inside the UI tree layout (X = column, Y = row)
 @export var grid_position: Vector2i = Vector2i.ZERO
+@export_group("Tabs")
+## Which tab of the upgrade tree this upgrade lives on (0 = first tab, 1 = the locked second tab).
+@export var tab: int = 0

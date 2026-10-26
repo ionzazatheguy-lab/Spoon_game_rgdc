@@ -154,7 +154,7 @@ func try_feed(player: Node) -> bool:
 	player.pop()
 	fed.emit(cubes.size())
 	return true
-
+	UpgradeManager.add_cubes_fed(cubes.size())
 
 # ------------------------------------------------------------------ combo text
 

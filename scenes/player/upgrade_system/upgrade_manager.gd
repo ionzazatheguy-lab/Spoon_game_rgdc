@@ -10,10 +10,13 @@ const SAVE_VERSION := 1
 var player_stats: PlayerStats
 var unlocked_upgrade_ids: Dictionary = {}
 var resources: Dictionary = { "sugar": 0 }
+var cubes_fed := 0
 var lifetime_resources: Dictionary = { "sugar": 0 }
 var _catalog: Dictionary = {}   # id -> UpgradeResource, filled by the upgrade tree
 
-
+func add_cubes_fed(n: int) -> void:
+	cubes_fed += n
+	resources_changed.emit()
 func add_resource(res: String, amount: int) -> void:
 	resources[res] = resources.get(res, 0) + amount
 	lifetime_resources[res] = lifetime_resources.get(res, 0) + amount
@@ -64,6 +67,7 @@ func delete_save() -> void:
 
 func reset_progress() -> void:
 	resources = { "sugar": 0 }
+	cubes_fed = 0
 	unlocked_upgrade_ids.clear()
 	resources_changed.emit()
 
@@ -74,6 +78,7 @@ func save_game() -> bool:
 		"resources": resources,
 		"lifetime_resources": lifetime_resources,
 		"upgrades": unlocked_upgrade_ids.keys(),   # keeps purchase order
+		"cubes_fed": cubes_fed,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -98,6 +103,7 @@ func load_game() -> bool:
 		return false
 
 	resources = { "sugar": 0 }
+	cubes_fed = int(parsed.get("cubes_fed", 0))
 	var saved_res: Dictionary = parsed.get("resources", {})
 	for k in saved_res:
 		resources[k] = int(saved_res[k])   # JSON stores numbers as floats
