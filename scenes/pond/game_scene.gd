@@ -211,8 +211,11 @@ func _spawn_lilypads() -> void:
 	lily_pad.global_position = pos
 	lily_pad.scale = Vector2.ZERO
 	
-	create_tween().tween_property(lily_pad, "scale", Vector2.ONE * random_scale, 0.3) \
+	var tween = create_tween().tween_property(lily_pad, "scale", Vector2.ONE * random_scale, 0.3) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		
+	tween.finished.connect(func():
+		lily_pad.enable_collision())
 	
 	
 func _get_lilypad_count() -> int:

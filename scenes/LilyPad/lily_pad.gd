@@ -4,10 +4,16 @@ extends CharacterBody2D
 @export var pad_radius := 150.0     # bounce off the border by the pad's edge
 @export var spin_deg_per_sec := 0.0 # optional slow rotation of the art
 
+
+
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
+
 var _pond: Node = null
 
 
 func _ready() -> void:
+	if collision_shape:
+		collision_shape.disabled = true
 	add_to_group("lily_pads")
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	velocity = Vector2.from_angle(randf() * TAU) * speed
@@ -46,3 +52,7 @@ func _bounce_off_border() -> void:
 
 func _on_timer_timeout() -> void:
 	self.queue_free()
+	
+func enable_collision() -> void:
+	if collision_shape:
+		collision_shape.disabled = false
