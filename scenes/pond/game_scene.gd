@@ -2,6 +2,7 @@ extends Node2D
 
 const SUGAR_SCENE := preload("res://scenes/sugar/sugar.tscn")
 const LILYPAD_SCENE := preload("res://scenes/LilyPad/lily_pad.tscn")
+const STEALER_SCENE := preload("res://scenes/stealer_enemy/stealer.tscn")
 const SAVE_POINT := preload("res://scenes/save_point/save_point.gd")
 @export var debug_sugar_key := true   # F1 = +50 sugar. Untick before releasing!
 @export_group("Saving")
@@ -25,8 +26,15 @@ const SAVE_POINT := preload("res://scenes/save_point/save_point.gd")
 @export var lilypad_spawn_interval := 4.0 # seconds between spawn checks
 var _lilypad_spawn_timer := 0.0
 
+@export_group("stealer Spawning")
+@export var max_stealers:int = 2
+@export var wave_delay := 5.0          # seconds of calm between waves
+var _wave_timer := 0.0
+
 @export_group("spawn_timings")
 @export var lifetime_sugars_for_lilypad_spawning:int = 25
+@export var lifetime_sugars_for_stealer_spawning:int = 1
+
 
 @onready var pond: Pond = $pond
 @onready var player: CharacterBody2D = $player
@@ -75,10 +83,18 @@ func _process(delta: float) -> void:
 		_lilypad_spawn_timer = 0.0
 		
 		
-		if _get_lilypad_count() < max_lilypads and UpgradeManager.lifetime_resources["sugar"]>= lifetime_sugars_for_lilypad_spawning:
+		if _get_count("lilypads") < max_lilypads and UpgradeManager.lifetime_resources["sugar"]>= lifetime_sugars_for_lilypad_spawning:
 			_spawn_lilypads()
-
-
+		
+	
+	# --- stealer Spawning ---
+	if UpgradeManager.lifetime_resources["sugar"] >= lifetime_sugars_for_stealer_spawning:
+		if _get_count("stealer") == 0:       # previous pair is gone
+			_wave_timer += delta
+			if _wave_timer >= wave_delay:
+				_wave_timer = 0.0
+				for i in max_stealers:
+					spawn_stealer()
 ## 1.0 normally; the Sugar Bloom upgrade raises it.
 func _spawn_rate() -> float:
 	if player.stats != null:
@@ -223,8 +239,14 @@ func _spawn_lilypads() -> void:
 		lily_pad.enable_collision())
 	
 	
-func _get_lilypad_count() -> int:
-	return get_tree().get_nodes_in_group("lilypads").size()
+func _get_count(group) -> int:
+	return get_tree().get_nodes_in_group(group).size()
+
+func spawn_stealer() -> void:
+	var stealer := STEALER_SCENE.instantiate()
+	add_child(stealer)                # _ready() runs here and sets position + aim
+	stealer.add_to_group("stealer")
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not debug_sugar_key:

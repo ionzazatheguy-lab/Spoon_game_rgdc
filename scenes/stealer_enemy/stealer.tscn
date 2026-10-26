@@ -5,12 +5,13 @@
 [ext_resource type="Texture2D" uid="uid://didpsyy8dk8aq" path="res://icon.svg" id="3_1scqj"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_54q7f"]
-radius = 287.0209
+radius = 384.0013
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ytjxm"]
-radius = 1016.8235
+radius = 513.0624
 
-[node name="stealer" type="Area2D" unique_id=423989235]
+[node name="stealer" type="Area2D" unique_id=423989235 groups=["stealer"]]
+collision_mask = 2
 script = ExtResource("1_e3p2t")
 screen_margin = 100.0
 
