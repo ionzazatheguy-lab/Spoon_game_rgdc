@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bt5a7jglo6b3m"]
+
+[ext_resource type="Script" uid="uid://cad4460itwk60" path="res://scenes/menus/slideshow.gd" id="1_show"]
+
+[node name="IntroSlideshow" type="Control" unique_id=613046775]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_show")
+captions = ["The great pond blah blah blah"]
+music_track = "menu"

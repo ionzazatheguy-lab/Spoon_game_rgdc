@@ -2,8 +2,14 @@ extends CharacterBody2D
 
 @onready var sprite: Sprite2D = $spoon_front
 
-
+@export_group("Capacity Skins")
+## Sprite used for each capacity upgrade. Drag the textures in the Inspector.
+@export var skin_capacity_1: Texture2D
+@export var skin_capacity_2: Texture2D
+@export var skin_capacity_3: Texture2D   # for a future "capacity_3" upgrade
 @export var stats:PlayerStats
+@onready var star_pop: CPUParticles2D = $StarPop
+
 # ---------------------------------------------------------------- movement
 var max_speed: float
 @export var acceleration: float = 1600.0
@@ -90,6 +96,7 @@ func _ready() -> void:
 func _refresh_stats(_upgrade: UpgradeResource = null) -> void:
 	max_speed = stats.move_speed
 	sugar_holding_capacity = stats.holding_capacity
+	_update_skin()
 
 
 ## Closest point on the spoon's body (a line) to a world position.
@@ -458,3 +465,18 @@ func _draw() -> void:
 	# red line at the exact middle of the arc: the direction the spoon is facing
 	draw_line(tip + f * (r - reach_mark_length * 0.5), tip + f * (r + reach_mark_length * 0.5),
 		reach_mark, reach_mark_width, true)
+
+## Picks the sprite for the highest capacity upgrade you own.
+func _update_skin() -> void:
+	var tex: Texture2D = null
+	if UpgradeManager.unlocked_upgrade_ids.has("capacity_3") and skin_capacity_3:
+		tex = skin_capacity_3
+	elif UpgradeManager.unlocked_upgrade_ids.has("capacity_2") and skin_capacity_2:
+		tex = skin_capacity_2
+	elif UpgradeManager.unlocked_upgrade_ids.has("capacity_1") and skin_capacity_1:
+		tex = skin_capacity_1
+	if tex != null:
+		sprite.texture = tex
+		pop(0.3)   # a little squash and stretch so the change feels good
+		star_pop.restart()
+		star_pop.emitting = true

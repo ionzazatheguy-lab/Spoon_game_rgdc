@@ -29,6 +29,7 @@ var _typing := false
 
 
 func _ready() -> void:
+	audio_stream_player.bus = "SFX"
 	add_to_group("dialog")
 	hide_dialog()
 

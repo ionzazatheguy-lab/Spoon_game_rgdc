@@ -58,6 +58,14 @@ func register_upgrades(list: Array[UpgradeResource]) -> void:
 
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
+func delete_save() -> void:
+	if has_save():
+		DirAccess.remove_absolute(SAVE_PATH)
+
+func reset_progress() -> void:
+	resources = { "sugar": 0 }
+	unlocked_upgrade_ids.clear()
+	resources_changed.emit()
 
 
 func save_game() -> bool:
