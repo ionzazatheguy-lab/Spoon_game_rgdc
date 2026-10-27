@@ -32,6 +32,26 @@ var dash_direction: Vector2 = Vector2.ZERO
 @export var walk_step_time: float = 0.2    # seconds from one tilt extreme to the other
 @export var walk_squash: float = 0.07      # squash/stretch amount
 
+@export_group("parry")
+@export var flip_time := 0.5
+@export var flip_hop_height := 120.0
+@export var hitstop_frames := 5        # frames the game freezes
+@export var flash_fade_time := 0.35    # how long the white takes to fade
+
+
+var _flip_offset := 0.0
+var _flipping := false
+
+signal sugar_rush_changed(stacks: int)
+
+@export_group("Sugar Rush")
+@export var rush_duration := 6.0               # seconds each stack lasts
+@export var rush_max_stacks := 5
+@export var rush_value_bonus_per_stack := 0.5  # +50% sugar per cube, per stack
+@export var rush_refresh_when_maxed := true    # parry at max stacks resets the oldest stack
+
+var _rush_timers: Array[float] = []            # one entry per stack = seconds left
+
 @export_group("Aiming & Swing")
 ## The spoon turns to face the way you move. If your art has the head pointing
 ## somewhere other than UP, set this (0 = head up, 180 = head down, 90 = head right...).
@@ -242,11 +262,34 @@ func dash_ready_fraction() -> float:
 	var elapsed := (Time.get_ticks_msec() - _dash_cd_started_ms) / 1000.0
 	return clampf(elapsed / stats.dash_cooldown, 0.0, 1.0)
 
+func add_sugar_rush() -> void:
+	if _rush_timers.size() < rush_max_stacks:
+		_rush_timers.append(rush_duration)
+	elif rush_refresh_when_maxed:
+		_rush_timers.sort()
+		_rush_timers[0] = rush_duration
+	sugar_rush_changed.emit(_rush_timers.size())
+
+
+func sugar_rush_multiplier() -> float:
+	return 1.0 + _rush_timers.size() * rush_value_bonus_per_stack
+
+
+func _tick_sugar_rush(delta: float) -> void:
+	if _rush_timers.is_empty():
+		return
+	var before := _rush_timers.size()
+	for i in range(_rush_timers.size() - 1, -1, -1):
+		_rush_timers[i] -= delta
+		if _rush_timers[i] <= 0.0:
+			_rush_timers.remove_at(i)
+	if _rush_timers.size() != before:
+		sugar_rush_changed.emit(_rush_timers.size())
 
 func _physics_process(delta: float) -> void:
 	_swing_cd = maxf(_swing_cd - delta, 0.0)
+	_tick_sugar_rush(delta)
 	_update_capacity_label()
-
 	if is_dashing:
 		_aim_toward(dash_direction, delta)
 		_apply_spoon_rotation()
@@ -309,7 +352,7 @@ func _aim_toward(dir: Vector2, delta: float) -> void:
 
 
 func _apply_spoon_rotation() -> void:
-	var r: float = _base_rot[sprite] + _aim + _tilt + _swing_offset
+	var r: float = _base_rot[sprite] + _aim + _tilt + _swing_offset + _flip_offset
 	sprite.rotation = r
 	$CollisionShape2D.rotation = _aim - deg_to_rad(head_angle_offset_deg)   # the hitbox turns with the spoon
 	queue_redraw()
@@ -339,6 +382,48 @@ func pop(strength: float = 0.25) -> void:
 	_scale_step(t, Vector2.ONE * (1.0 + strength), 0.08, Tween.TRANS_BACK, Tween.EASE_OUT)
 	_scale_step(t, Vector2.ONE, 0.18, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 	t.tween_callback(_resume)
+
+
+func do_backflip() -> void:
+	if _flipping:
+		return
+	_flipping = true
+	var base_y := sprite.position.y
+
+	# 1) White + hitstop
+	_set_flash(1.0)
+	var prev_time_scale := Engine.time_scale
+	Engine.time_scale = 0.0
+	for i in hitstop_frames:
+		await get_tree().process_frame   # still fires while time_scale is 0
+	Engine.time_scale = prev_time_scale
+
+	# 2) The flip (spin + fade the white out)
+	pop(0.3)
+	var t := create_tween().set_parallel(true)
+	t.tween_property(self, "_flip_offset", -TAU, flip_time) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.tween_method(_set_flash, 1.0, 0.0, flash_fade_time)
+
+	# 3) The hop (up then down)
+	var hop := create_tween()
+	hop.tween_property(sprite, "position:y", base_y - flip_hop_height, flip_time * 0.5) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	hop.tween_property(sprite, "position:y", base_y, flip_time * 0.5) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+
+	await t.finished
+	_flip_offset = 0.0
+	_flipping = false
+
+
+func _set_flash(v: float) -> void:
+	if sprite.material is ShaderMaterial:
+		sprite.material.set_shader_parameter("flash_intensity", v)
+	else:
+		# fallback if the sprite has no flash shader
+		sprite.self_modulate = Color.WHITE.lerp(Color(8, 8, 8), v)
+
 
 
 # ------------------------------------------------------------------ states

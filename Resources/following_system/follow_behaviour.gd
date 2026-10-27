@@ -1,4 +1,4 @@
-class_name FollowBehavior
+class_name FollowBehaviorNode
 extends Resource
 
 @export var speed: float = 200.0
