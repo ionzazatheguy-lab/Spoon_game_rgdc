@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bdccvvxxi7kc7" path="res://scenes/player/player.tscn" id="1_w5aja"]
 [ext_resource type="Texture2D" uid="uid://4oliswdqn2bv" path="res://assets/Saving/SaveArea.png" id="2_klclm"]
 [ext_resource type="Texture2D" uid="uid://bs4nf4x85up32" path="res://assets/spoon/Dash.png" id="3_07wnp"]
+[ext_resource type="Script" uid="uid://qrlwhy0m37tv" path="res://Resources/spawning_timings/spawn_tier.gd" id="3_ep3ys"]
 [ext_resource type="Script" uid="uid://x1ddkwftvgfe" path="res://scenes/pond/pond.gd" id="3_rurhu"]
 [ext_resource type="Script" uid="uid://dhf7qht4ovlrp" path="res://scenes/pond/dialogue_item.gd" id="4_kk2rg"]
 [ext_resource type="Texture2D" uid="uid://ded8sbxg3hjjs" path="res://assets/Background/Grass2.png" id="4_u18gn"]
@@ -18,6 +19,29 @@
 [ext_resource type="Texture2D" uid="uid://du87uu8v0o0gg" path="res://assets/kenney_ui-pack-space-expansion/PNG/Yellow/Double/bar_round_gloss_small.png" id="16_mwix2"]
 [ext_resource type="Script" uid="uid://der0jjnljfw0x" path="res://scenes/progressbar/progress_bar.gd" id="17_pjgw2"]
 [ext_resource type="FontFile" uid="uid://dyb05bv33g8kk" path="res://assets/kenney_ui-pack-space-expansion/Font/Kenney Future.ttf" id="18_mwix2"]
+
+[sub_resource type="Resource" id="Resource_ep3ys"]
+script = ExtResource("3_ep3ys")
+lifetime_sugar = 50
+max_count = 3
+metadata/_custom_type_script = "uid://qrlwhy0m37tv"
+
+[sub_resource type="Resource" id="Resource_awrux"]
+script = ExtResource("3_ep3ys")
+lifetime_sugar = 100
+max_count = 6
+metadata/_custom_type_script = "uid://qrlwhy0m37tv"
+
+[sub_resource type="Resource" id="Resource_v03sn"]
+script = ExtResource("3_ep3ys")
+lifetime_sugar = 150
+metadata/_custom_type_script = "uid://qrlwhy0m37tv"
+
+[sub_resource type="Resource" id="Resource_3c7fm"]
+script = ExtResource("3_ep3ys")
+lifetime_sugar = 1000
+max_count = 3
+metadata/_custom_type_script = "uid://qrlwhy0m37tv"
 
 [sub_resource type="Resource" id="Resource_rpoj5"]
 script = ExtResource("5_b5spy")
@@ -86,10 +110,11 @@ script = ExtResource("1_utbpp")
 save_point_offset = Vector2(3000, 1500)
 save_point_radius = 200.0
 save_point_art = ExtResource("2_klclm")
-max_lilypads = 6
 lilypad_spawn_interval = 1.5
-lifetime_sugars_for_lilypad_spawning = 15
-lifetime_sugars_for_stealer_spawning = 75
+lilypad_tiers = Array[ExtResource("3_ep3ys")]([SubResource("Resource_ep3ys"), SubResource("Resource_awrux")])
+stealer_tiers = Array[ExtResource("3_ep3ys")]([SubResource("Resource_v03sn"), SubResource("Resource_3c7fm")])
+lifetime_sugars_for_lilypad_spawning = 50
+lifetime_sugars_for_stealer_spawning = 150
 dash_icon = ExtResource("3_07wnp")
 dash_icon_margin = Vector2(45.125, 800)
 metadata/_edit_vertical_guides_ = [-29857.0]
@@ -110,9 +135,6 @@ swing_lunge_speed = 900.0
 swing_lunge_time = 0.1
 swing_cooldown = 0.0
 reach_arc_deg = 155.0
-
-[node name="StarPop" parent="player" index="2" unique_id=1912169214]
-emitting = false
 
 [node name="pond" type="Area2D" parent="." unique_id=1624306363]
 position = Vector2(-20, 61)

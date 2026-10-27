@@ -69,3 +69,22 @@ collision_mask = 3
 position = Vector2(-1, 0)
 shape = SubResource("CircleShape2D_54q7f")
 debug_color = Color(0.66583806, 0.5119823, 5.7756904e-07, 0.41960785)
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="." unique_id=1053792554]
+emitting = false
+amount = 19
+lifetime = 0.7
+one_shot = true
+speed_scale = 1.45
+explosiveness = 0.85
+randomness = 0.08
+emission_shape = 1
+emission_sphere_radius = 128.0
+direction = Vector2(0, 0)
+initial_velocity_min = 251.15
+initial_velocity_max = 483.91
+scale_amount_min = 10.0
+scale_amount_max = 20.0
+color = Color(1, 0, 0, 1)
+
+[connection signal="finished" from="CPUParticles2D" to="." method="_on_cpu_particles_2d_finished"]

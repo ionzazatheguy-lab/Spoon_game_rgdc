@@ -22,13 +22,13 @@ const SAVE_POINT := preload("res://scenes/save_point/save_point.gd")
 @export var keep_clear_of_player := 700.0  # ...or this close to the spoon
 
 @export_group("Lilypad Spawning")
-@export var max_lilypads := 5
 @export var lilypad_spawn_interval := 4.0 # seconds between spawn checks
+@export var lilypad_tiers: Array[SpawnTier] = []
 var _lilypad_spawn_timer := 0.0
 
 @export_group("stealer Spawning")
-@export var max_stealers:int = 2
 @export var wave_delay := 5.0          # seconds of calm between waves
+@export var stealer_tiers: Array[SpawnTier] = []
 var _wave_timer := 0.0
 
 @export_group("spawn_timings")
@@ -81,20 +81,17 @@ func _process(delta: float) -> void:
 	_lilypad_spawn_timer += delta
 	if _lilypad_spawn_timer >= lilypad_spawn_interval:
 		_lilypad_spawn_timer = 0.0
-		
-		
-		if _get_count("lilypads") < max_lilypads and UpgradeManager.lifetime_resources["sugar"]>= lifetime_sugars_for_lilypad_spawning:
+		if _get_count("lilypads") < _tier_max(lilypad_tiers):
 			_spawn_lilypads()
-		
-	
+
 	# --- stealer Spawning ---
-	if UpgradeManager.lifetime_resources["sugar"] >= lifetime_sugars_for_stealer_spawning:
-		if _get_count("stealer") == 0:       # previous pair is gone
-			_wave_timer += delta
-			if _wave_timer >= wave_delay:
-				_wave_timer = 0.0
-				for i in max_stealers:
-					spawn_stealer()
+	var stealer_cap := _tier_max(stealer_tiers)
+	if stealer_cap > 0 and _get_count("stealer") == 0:   # previous wave is gone
+		_wave_timer += delta
+		if _wave_timer >= wave_delay:
+			_wave_timer = 0.0
+			for i in stealer_cap:
+				spawn_stealer()
 ## 1.0 normally; the Sugar Bloom upgrade raises it.
 func _spawn_rate() -> float:
 	if player.stats != null:
@@ -241,6 +238,15 @@ func _spawn_lilypads() -> void:
 	
 func _get_count(group) -> int:
 	return get_tree().get_nodes_in_group(group).size()
+
+func _tier_max(tiers: Array[SpawnTier]) -> int:
+	var lifetime: int = UpgradeManager.lifetime_resources["sugar"]
+	var best := 0
+	for t in tiers:
+		if t != null and lifetime >= t.lifetime_sugar:
+			best = maxi(best, t.max_count)
+	return best
+
 
 func spawn_stealer() -> void:
 	var stealer := STEALER_SCENE.instantiate()

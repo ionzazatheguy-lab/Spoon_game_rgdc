@@ -49,7 +49,9 @@ func _ready() -> void:
 	rotation = direction.angle()
 
 	icon.top_level = true   # icon ignores the enemy's position/rotation, we place it ourselves
-
+	icon.show()
+	icon.z_index = 100
+	
 	area_entered.connect(_on_hit)
 	body_entered.connect(_on_hit)
 
@@ -84,21 +86,22 @@ func _physics_process(delta: float) -> void:
 # It only depends on the enemy's path and the camera, not on the player.
 func _place_icon() -> void:
 	var view := get_viewport()
-	var rect: Rect2 = view.get_canvas_transform().affine_inverse() * view.get_visible_rect()
-	rect = rect.grow(-screen_margin)
+	var full: Rect2 = view.get_canvas_transform().affine_inverse() * view.get_visible_rect()
+	var rect := full.grow(-screen_margin)
 
+	var pos: Vector2
 	if rect.has_point(global_position):
 		# Enemy is already visible: show the icon a bit ahead of it
-		icon.global_position = global_position + direction * icon_ahead_offset
+		pos = global_position + direction * icon_ahead_offset
 	else:
-		# Point on the flight line closest to the screen center, then walk back
-		# toward the enemy until we hit the screen edge
 		var closest := global_position + direction * (rect.get_center() - global_position).dot(direction)
 		var origin := closest.clamp(rect.position, rect.end)
-		icon.global_position = _exit_point(rect, origin, -direction)
+		pos = _exit_point(rect, origin, -direction)
 
-	icon.rotation = direction.angle()   # arrow points the way the enemy will fly
-
+	# Keep the whole sprite inside the screen (accounts for its size and scale)
+	var half := icon.get_rect().size * icon.global_scale.abs() * 0.5
+	icon.global_position = pos.clamp(full.position + half, full.end - half)
+	icon.rotation = 0.0   # never tilts, reads straight like a book
 
 # Where a ray starting inside `rect` leaves it
 func _exit_point(rect: Rect2, from: Vector2, dir: Vector2) -> Vector2:
@@ -122,6 +125,9 @@ func _launch() -> void:
 
 
 func _parry() -> void:
+
+	
+		
 	state = State.PARRIED
 	_timer = 0.0
 	direction = -direction          # fly back the way it came
@@ -129,7 +135,11 @@ func _parry() -> void:
 	rotation = direction.angle()
 	sprite.modulate = Color.GREEN
 	parry_zone.set_deferred("monitoring", false)   # zone is done, stop listening
-
+	if is_instance_valid(player) and player.has_method("do_backflip"):
+		player.do_backflip()
+	if is_instance_valid(player) and player.has_method("add_sugar_rush"):
+		print("rush added")
+		player.add_sugar_rush()
 
 func _on_zone_entered(other: Node) -> void:
 	if other.is_in_group("player"):
@@ -146,6 +156,8 @@ func _on_hit(other: Node) -> void:
 	if other.is_in_group("sugar_cubes"):
 		
 		
-		
-		other.queue_free()
+		if other.has_method("die"):
+			other.die()
+		else:
+			other.queue_free()
 	

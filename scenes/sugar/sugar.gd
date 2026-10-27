@@ -9,8 +9,9 @@ var _value_label: Label
 var _shown_value := -1
 var _reach_level := 0.0
 # ------------------------------------------------------------ following (carried)
-@export var follow: FollowBehavior
+@export var follow: FollowBehaviorNode
 @export var target: Node2D
+@onready var death_p: CPUParticles2D = $CPUParticles2D
 
 @export var separation_radius: float = 60.0
 
@@ -88,7 +89,10 @@ func freshness() -> float:
 ## How much sugar this cube is worth right now, given its full value (e.g. 5).
 func value_for(full_value: int) -> int:
 	var frac := lerpf(min_value_fraction, 1.0, freshness())
-	return maxi(roundi(full_value * frac), 1)
+	var rush := 1.0
+	if _player != null and _player.has_method("sugar_rush_multiplier"):
+		rush = _player.sugar_rush_multiplier()
+	return maxi(roundi(full_value * frac * rush), 1)
 
 
 func _dissolve() -> void:
@@ -295,5 +299,12 @@ func _update_value_label() -> void:
 		return
 	_shown_value = v
 	_value_label.text = str(v)
-	var t := float(v - 1) / maxf(float(full - 1), 1.0)   # 0 = worst, 1 = fresh
+	var t := clampf(float(v - 1) / maxf(float(full - 1), 1.0), 0.0, 1.0)
 	_value_label.add_theme_color_override("font_color", Color.from_hsv(lerpf(0.0, 0.33, t), 0.85, 1.0))
+
+func die():
+	death_p.emitting = true
+	
+
+func _on_cpu_particles_2d_finished() -> void:
+	queue_free()

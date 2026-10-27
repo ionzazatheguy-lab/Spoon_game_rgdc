@@ -10,7 +10,7 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5imxa"]
 shader = ExtResource("3_lvxji")
-shader_parameter/tint_color = Color(0.93356144, 0.0011509025, 0.9937131, 1)
+shader_parameter/tint_color = Color(0.93333334, 0, 0, 1)
 shader_parameter/flash_intensity = 0.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_54q7f"]
@@ -34,6 +34,8 @@ stats = ExtResource("2_gmlin")
 move_threshold = 7.0
 walk_tilt_deg = 8.0
 walk_squash = 0.05
+rush_value_bonus_per_stack = 1.0
+rush_refresh_when_maxed = false
 swing_lunge_speed = 500.0
 swing_lunge_time = 0.08
 
@@ -47,6 +49,7 @@ shape = SubResource("CapsuleShape2D_54q7f")
 [node name="StarPop" type="CPUParticles2D" parent="." unique_id=1912169214]
 z_index = 10
 position = Vector2(8, -254)
+emitting = false
 amount = 10
 texture = ExtResource("7_0owmy")
 lifetime = 5.88
