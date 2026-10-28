@@ -8,12 +8,12 @@
 script = ExtResource("1_s")
 id = "capacity_2"
 title = "HUGE SPOON"
-description = "Carry +4 sugar cubes"
+description = "Carry +1 sugar cubes"
 icon = ExtResource("1_68usi")
 stat_to_upgrade = 1
-increment_value = 4.0
+increment_value = 1.0
 resource_costs = {
-"sugar": 18
+"sugar": 45
 }
 prerequisites = Array[ExtResource("1_s")]([ExtResource("2_p")])
 metadata/_custom_type_script = "uid://xvwmocnbawp6"

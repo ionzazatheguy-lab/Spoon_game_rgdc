@@ -31,6 +31,9 @@ radius = 2362.6404
 
 [node name="pond" type="Area2D" unique_id=1924616649]
 script = ExtResource("1_2guwi")
+sugar_per_cube = 6
+combo_min_cubes = 3
+combo_bonus_per_cube = 1
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1444299962]
 sprite_frames = SubResource("SpriteFrames_ytjxm")

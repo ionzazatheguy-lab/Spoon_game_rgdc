@@ -126,35 +126,55 @@ func mouth_position() -> Vector2:
 
 
 ## Called by the player when E is pressed. Returns true if sugar was delivered.
+
 func try_feed(player: Node) -> bool:
 	if not player.has_method("carried_cubes"):
 		return false
+
 	var dialog := get_tree().get_first_node_in_group("dialog")
 	if dialog != null and dialog.visible:
 		return false
+
 	if player.global_position.distance_to(mouth_position()) > feed_radius:
 		return false
+
 	var cubes: Array = player.carried_cubes()
 	if cubes.is_empty():
 		return false
-	var total := 0
+
+	var base_total := 0
+
 	for cube in cubes:
-		# Older cubes are worth less; Sweet Tooth adds a flat bonus on top.
-		total += cube.value_for(sugar_per_cube) + player.stats.sugar_per_cube_bonus
+		base_total += cube.value_for(sugar_per_cube) \
+			+ player.stats.sugar_per_cube_bonus
+
 		cube.deliver_to(mouth_position())
 		animated_sprite_2d.play("pond_animation")
+
+	# Sugar Rush: +50% per active stack.
+	var rush_multiplier: float = player.sugar_rush_multiplier()
+	var rush_bonus: int = roundi(base_total * rush_multiplier) - base_total
+
+	var total := base_total + rush_bonus
+
+	# Combo bonus is added separately, not multiplied by Sugar Rush.
+	var combo_bonus := 0
 	var combo := cubes.size() >= combo_min_cubes
-	var bonus := 0
+
 	if combo:
-		bonus = combo_bonus_per_cube * cubes.size()
-		total += bonus
+		combo_bonus = combo_bonus_per_cube * cubes.size()
+		total += combo_bonus
+
+	if combo:
 		_show_combo(total)
-	_show_gain(total, bonus)
+
+	_show_gain(total, combo_bonus, rush_bonus)
+
 	UpgradeManager.add_resource("sugar", total)
 	player.pop()
 	fed.emit(cubes.size())
-	return true
 
+	return true
 
 # ------------------------------------------------------------------ combo text
 
@@ -200,18 +220,31 @@ func _show_combo(gained: int) -> void:
 	t.tween_property(label, "modulate:a", 0.0, 0.4).set_delay(1.2)
 	t.chain().tween_callback(layer.queue_free)
 ## "+12" (or "+12  combo +4") floating up above the pond's mouth.
-func _show_gain(total: int, bonus: int) -> void:
+
+func _show_gain(total: int, combo_bonus: int, rush_bonus: int) -> void:
 	var label := Label.new()
-	label.text = "+%d" % total
-	if bonus > 0:
-		label.text += "\ncombo +%d" % bonus
-	label.size = Vector2(700, 300)
-	label.position = mouth_offset - Vector2(350, 420)
+	label.text = "+%d sugar" % total
+
+	if combo_bonus > 0:
+		label.text += "\ncombo +%d" % combo_bonus
+
+	if rush_bonus > 0:
+		label.text += "\nSugar rush +%d" % rush_bonus
+
+	label.size = Vector2(700, 360)
+	label.position = mouth_offset - Vector2(350, 460)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 130)
+	label.add_theme_font_size_override("font_size", 100)
 	label.add_theme_constant_override("outline_size", 20)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_color_override("font_color", Color.ORANGE if bonus > 0 else Color.GOLD)
+
+	if rush_bonus > 0:
+		label.add_theme_color_override("font_color", Color.MEDIUM_PURPLE)
+	elif combo_bonus > 0:
+		label.add_theme_color_override("font_color", Color.ORANGE)
+	else:
+		label.add_theme_color_override("font_color", Color.GOLD)
+
 	label.z_index = 10
 	add_child(label)
 

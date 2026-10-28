@@ -39,6 +39,28 @@ func _ready() -> void:
 	_set_label_default()
 
 
+func _input(event: InputEvent) -> void:
+	# Allow saving by clicking the save circle on screen, even if the player
+	# cannot physically walk close enough to it.
+	if not (event is InputEventMouseButton):
+		return
+	if not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
+		return
+
+	# Don't save through an open dialogue.
+	var dialog := get_tree().get_first_node_in_group("dialog")
+	if dialog != null and dialog.visible:
+		return
+
+	var mouse_world := get_global_mouse_position()
+	if mouse_world.distance_to(global_position) > interact_radius:
+		return
+
+	var ok: bool = UpgradeManager.save_game()
+	_show_message("Saved!" if ok else "Save failed!")
+	get_viewport().set_input_as_handled()
+
+
 func _process(_delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")

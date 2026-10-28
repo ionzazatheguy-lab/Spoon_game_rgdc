@@ -11,10 +11,10 @@ title = "Sugar Bloom"
 description = "Cubes appear 50% faster and more can lie around"
 icon = ExtResource("1_52qdt")
 stat_to_upgrade = 7
-increment_value = 50.0
+increment_value = 25.0
 is_percentage = true
 resource_costs = {
-"sugar": 25
+"sugar": 45
 }
 prerequisites = Array[ExtResource("1_s")]([ExtResource("2_p")])
 tier = 1

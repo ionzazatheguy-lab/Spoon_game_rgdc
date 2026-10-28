@@ -73,7 +73,6 @@ metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
 script = ExtResource("5_b5spy")
 text = "Ok"
 target_line_idx = 3
-is_quit = true
 metadata/_custom_type_script = "uid://csdvm53u1kv2y"
 
 [sub_resource type="Resource" id="Resource_n2edi"]
@@ -81,6 +80,45 @@ script = ExtResource("4_kk2rg")
 choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_bgqqn")])
 character = ExtResource("6_mw25s")
 text = "The Lily pads can get quite Aggressive ..."
+metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
+
+[sub_resource type="Resource" id="Resource_hodox"]
+script = ExtResource("5_b5spy")
+text = "ok"
+target_line_idx = 4
+metadata/_custom_type_script = "uid://csdvm53u1kv2y"
+
+[sub_resource type="Resource" id="Resource_w7b43"]
+script = ExtResource("4_kk2rg")
+choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_hodox")])
+character = ExtResource("6_mw25s")
+text = "Sugar thieves can sense wealth...press SPACE BAR to parry them and get on a sugar rush"
+metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
+
+[sub_resource type="Resource" id="Resource_00h32"]
+script = ExtResource("5_b5spy")
+text = "Noted."
+target_line_idx = 5
+metadata/_custom_type_script = "uid://csdvm53u1kv2y"
+
+[sub_resource type="Resource" id="Resource_s6hx1"]
+script = ExtResource("4_kk2rg")
+choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_00h32")])
+character = ExtResource("6_mw25s")
+text = "Don't forget to save your game by pressing the saving Icon on the bottom right of the screen!"
+metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
+
+[sub_resource type="Resource" id="Resource_qck34"]
+script = ExtResource("5_b5spy")
+text = "I will."
+is_quit = true
+metadata/_custom_type_script = "uid://csdvm53u1kv2y"
+
+[sub_resource type="Resource" id="Resource_wfamp"]
+script = ExtResource("4_kk2rg")
+choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_qck34")])
+character = ExtResource("6_mw25s")
+text = "Go get them spoon."
 metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ytjxm"]
@@ -126,6 +164,7 @@ texture = ExtResource("4_u18gn")
 
 [node name="player" parent="." unique_id=1783237340 instance=ExtResource("1_w5aja")]
 friction = 1000.0
+turn_boost = 3.0
 turn_speed = 22.0
 swing_arc_deg = 110.0
 swing_windup = 0.04
@@ -140,9 +179,10 @@ reach_arc_deg = 155.0
 position = Vector2(-20, 61)
 scale = Vector2(1.265, 1.265)
 script = ExtResource("3_rurhu")
-lines = Array[ExtResource("4_kk2rg")]([SubResource("Resource_lq07f"), SubResource("Resource_utbpp"), SubResource("Resource_n2edi")])
+lines = Array[ExtResource("4_kk2rg")]([SubResource("Resource_lq07f"), SubResource("Resource_utbpp"), SubResource("Resource_n2edi"), SubResource("Resource_w7b43"), SubResource("Resource_s6hx1"), SubResource("Resource_wfamp")])
 start_line = 1
 pause_game = true
+combo_bonus_per_cube = 5
 border_radius = 1500.0
 show_border = false
 
@@ -192,7 +232,6 @@ max_value = 5000.0
 texture_under = ExtResource("15_pjgw2")
 texture_progress = ExtResource("16_mwix2")
 script = ExtResource("17_pjgw2")
-target_lifetime_sugar = 5000
 
 [node name="Label" type="Label" parent="ProgressBar" unique_id=14163519]
 layout_mode = 0

@@ -18,6 +18,7 @@ signal dialog_finished
 ## ...but never below this. Anything longer is split into pages with a Next button.
 @export var min_font_size := 32
 @export var chars_per_second := 40.0
+@export var advance_cooldown_after_line := 2.0  # seconds before the player can advance after a line finishes
 
 var _item: DialogueItem_step_1
 var _pages: Array[String] = []
@@ -26,6 +27,7 @@ var _font_size := 48
 var _avail_height := 320.0
 var _tween: Tween
 var _typing := false
+var _advance_cooldown_token := 0
 
 
 func _ready() -> void:
@@ -161,7 +163,19 @@ func _stop_typing() -> void:
 func _on_typing_done() -> void:
 	_typing = false
 	audio_stream_player.stop()
-	_set_buttons_disabled(false)
+
+	# Prevent accidentally skipping through dialogue too quickly.
+	_advance_cooldown_token += 1
+	var token := _advance_cooldown_token
+	_set_buttons_disabled(true)
+
+	if advance_cooldown_after_line <= 0.0:
+		_set_buttons_disabled(false)
+		return
+
+	await get_tree().create_timer(advance_cooldown_after_line).timeout
+	if token == _advance_cooldown_token and visible and not _typing:
+		_set_buttons_disabled(false)
 
 
 ## Click or Enter / Space / E while the text is typing = show it all instantly.

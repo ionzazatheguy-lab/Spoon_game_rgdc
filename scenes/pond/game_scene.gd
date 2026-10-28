@@ -142,7 +142,7 @@ func _update_hud() -> void:
 	var carried: int = player.carried_cubes().size()
 	var cap: int = player.sugar_holding_capacity
 	var sugar: int = UpgradeManager.resources.get("sugar", 0)
-	_hud.text = "Sugar: %d\nCarrying: %d / %d%s\n[Mouse left click] grab / feed / save    [Tab] upgrades" % [
+	_hud.text = "Sugar: %d\nCarrying: %d / %d%s\n[Mouse left click] grab / feed / save [Space bar to parry]   [Tab] upgrades" % [
 		sugar, carried, cap, "  FULL" if carried >= cap else ""]
 	if player.stats != null and player.stats.has_unlocked_dash:
 		_hud.text += "\nPress Shift to dash(upgrade)"
