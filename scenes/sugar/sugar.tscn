@@ -46,8 +46,8 @@ collision_mask = 2
 script = ExtResource("1_pxqv2")
 follow = ExtResource("2_bva4r")
 separation_radius = 100.0
-lifetime = 15.0
-fresh_time = 2.0
+lifetime = 20.0
+fresh_time = 5.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2124439135]
 material = ExtResource("3_v6h3x")

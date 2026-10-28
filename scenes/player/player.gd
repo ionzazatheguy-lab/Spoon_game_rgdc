@@ -15,6 +15,11 @@ var max_speed: float
 @export var acceleration: float = 1600.0
 @export var friction: float = 1400.0
 @export var turn_boost: float = 2.0  # extra acceleration when reversing direction
+
+@export_group("Pond Border")
+@export var player_border_radius: float = 120.0 # keep the player's center this far inside the pond edge
+var _pond: Node = null
+
 var can_dash: bool = true
 var is_dashing: bool = false
 var dash_direction: Vector2 = Vector2.ZERO
@@ -50,7 +55,8 @@ signal sugar_rush_changed(stacks: int)
 @export var rush_value_bonus_per_stack := 0.5  # +50% sugar per cube, per stack
 @export var rush_refresh_when_maxed := true    # parry at max stacks resets the oldest stack
 
-var _rush_timers: Array[float] = []            # one entry per stack = seconds left
+var _rush_timers: Array[float] = []           # one entry per stack = seconds left
+var _rush_rainbow_time: float = 0.0
 
 @export_group("Aiming & Swing")
 ## The spoon turns to face the way you move. If your art has the head pointing
@@ -275,9 +281,20 @@ func sugar_rush_multiplier() -> float:
 	return 1.0 + _rush_timers.size() * rush_value_bonus_per_stack
 
 
+## Sugar Rush adds 200 to the player's normal movement speed while active.
+## When Sugar Rush ends, normal upgraded movement speed is restored.
+func _current_move_speed() -> float:
+	var normal_speed := max_speed * speed_multiplier
+	if not _rush_timers.is_empty():
+		return normal_speed + 200.0
+	return normal_speed
+
+
 func _tick_sugar_rush(delta: float) -> void:
+	
 	if _rush_timers.is_empty():
 		return
+	
 	var before := _rush_timers.size()
 	for i in range(_rush_timers.size() - 1, -1, -1):
 		_rush_timers[i] -= delta
@@ -286,15 +303,38 @@ func _tick_sugar_rush(delta: float) -> void:
 	if _rush_timers.size() != before:
 		sugar_rush_changed.emit(_rush_timers.size())
 
+## Prevents moving bodies (including lily pads or enemies) from pushing the player outside the pond.
+func _keep_inside_pond() -> void:
+	if _pond == null or not is_instance_valid(_pond):
+		_pond = get_tree().get_first_node_in_group("pond")
+	if _pond == null or not _pond.has_method("border_center") or not _pond.has_method("border_world_radius"):
+		return
+
+	var centre: Vector2 = _pond.border_center()
+	var limit: float = maxf(_pond.border_world_radius() - player_border_radius, 0.0)
+	var offset: Vector2 = global_position - centre
+	if offset.length() <= limit:
+		return
+
+	var outward := offset.normalized()
+	global_position = centre + outward * limit
+	# Remove only the velocity component that points out through the border.
+	var outward_speed := velocity.dot(outward)
+	if outward_speed > 0.0:
+		velocity -= outward * outward_speed
+
+
 func _physics_process(delta: float) -> void:
 	_swing_cd = maxf(_swing_cd - delta, 0.0)
 	_tick_sugar_rush(delta)
+	_update_rush_rainbow(delta)
 	_update_capacity_label()
 	if is_dashing:
 		_aim_toward(dash_direction, delta)
 		_apply_spoon_rotation()
 		velocity = dash_direction * stats.dash_speed
 		move_and_slide()
+		_keep_inside_pond()
 		return
 
 	if Input.is_action_just_pressed("interact"):
@@ -320,11 +360,12 @@ func _physics_process(delta: float) -> void:
 		_lunge_left -= delta
 		velocity = _lunge_dir * swing_lunge_speed
 		move_and_slide()
+		_keep_inside_pond()
 		if _sweep_active:
 			_try_grab_cube()
 		_update_animation()
 		if _lunge_left <= 0.0:
-			velocity = velocity.limit_length(max_speed * speed_multiplier)   # no sliding after the push
+			velocity = velocity.limit_length(_current_move_speed())   # no sliding after the push
 		return
 
 	if input_dir != Vector2.ZERO:
@@ -332,13 +373,14 @@ func _physics_process(delta: float) -> void:
 		# Snappier direction changes: stronger acceleration when input opposes current velocity
 		if velocity.dot(input_dir) < 0.0:
 			accel *= turn_boost
-		velocity = velocity.move_toward(input_dir * max_speed * speed_multiplier, accel * delta)
+		velocity = velocity.move_toward(input_dir * _current_move_speed(), accel * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 	if Input.is_action_just_pressed("dash") and can_dash and input_dir != Vector2.ZERO:
 		start_dash(input_dir)
 
 	move_and_slide()
+	_keep_inside_pond()
 	if _sweep_active:
 		_try_grab_cube()
 	_update_animation()
@@ -372,7 +414,7 @@ func _update_animation() -> void:
 			_settle()
 	# Walk faster/slower with actual speed
 	if _state == &"walk" and _tween and _tween.is_valid():
-		_tween.set_speed_scale(clampf(speed / max_speed, 0.6, 1.0))
+		_tween.set_speed_scale(clampf(speed / maxf(_current_move_speed(), 1.0), 0.6, 1.0))
 
 
 ## One-shot "juice" (pickup, spawn, hit). Resumes idle/walk afterwards.
@@ -565,3 +607,23 @@ func _update_skin() -> void:
 		pop(0.3)   # a little squash and stretch so the change feels good
 		star_pop.restart()
 		star_pop.emitting = true
+		
+
+func _update_rush_rainbow(delta: float) -> void:
+	if not (sprite.material is ShaderMaterial):
+		return
+
+	var shader_material := sprite.material as ShaderMaterial
+
+	if _rush_timers.is_empty():
+		shader_material.set_shader_parameter("rainbow_strength", 0.0)
+		_rush_rainbow_time = 0.0
+		return
+
+	_rush_rainbow_time += delta * 2.5
+
+	shader_material.set_shader_parameter(
+		"rainbow_hue",
+		fposmod(_rush_rainbow_time, 1.0)
+	)
+	shader_material.set_shader_parameter("rainbow_strength", 1.0)

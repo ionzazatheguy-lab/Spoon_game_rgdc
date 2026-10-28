@@ -1,18 +1,21 @@
+
 extends TextureProgressBar
 
-@export var target_lifetime_sugar := 500 #win condition
-var sugarcubes = 0
+@export var target_lifetime_sugar := 1000
 var _ended := false
 
-func _process(delta: float) -> void:
-	var current_sugar = UpgradeManager.resources.get("sugar", 0)
-	if sugarcubes != current_sugar:
-		sugarcubes = current_sugar
-		value = sugarcubes
+func _ready() -> void:
+	max_value = target_lifetime_sugar
+	min_value = 0
+	value = 0
 
-	# Check if lifetime sugar has reached the win condition
-	if not _ended:
-		var lifetime_sugar = UpgradeManager.lifetime_resources.get("sugar", 0)
-		if lifetime_sugar >= target_lifetime_sugar:
-			_ended = true
-			GameFlow.end_game()
+
+func _process(_delta: float) -> void:
+	var lifetime_sugar: int = UpgradeManager.sugar_earned()
+
+	# The bar now shows lifetime progress, not spendable sugar.
+	value = minf(lifetime_sugar, target_lifetime_sugar)
+
+	if not _ended and lifetime_sugar >= target_lifetime_sugar:
+		_ended = true
+		GameFlow.end_game()
