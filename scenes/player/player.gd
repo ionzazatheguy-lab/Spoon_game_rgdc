@@ -37,15 +37,26 @@ var dash_direction: Vector2 = Vector2.ZERO
 @export var walk_step_time: float = 0.2    # seconds from one tilt extreme to the other
 @export var walk_squash: float = 0.07      # squash/stretch amount
 
+const PARRY_FX := preload("res://scenes/player/parry_fx.gd")
+
 @export_group("parry")
 @export var flip_time := 0.5
 @export var flip_hop_height := 120.0
-@export var hitstop_frames := 5        # frames the game freezes
 @export var flash_fade_time := 0.35    # how long the white takes to fade
+@export_subgroup("Parry juice")
+@export var parry_hitstop_time := 0.09     # seconds the whole game freezes the moment you parry
+@export var parry_slowmo_scale := 0.2      # game speed during the slow motion (1 = normal)
+@export var parry_slowmo_time := 0.45      # seconds of slow motion after the freeze
+@export var parry_release_time := 0.3      # seconds to speed back up to normal
+@export var parry_zoom := 1.55             # camera zoom-in multiplier while parrying
+@export var parry_zoom_time := 0.07        # how fast the camera punches in
+@export var parry_zoom_follow := 0.5       # 0 = zoom on screen centre, 1 = zoom right onto the spoon
 
 
 var _flip_offset := 0.0
 var _flipping := false
+var _parry_fx: Node
+var _upgrade_sfx_enabled := false   # off while the game loads, so loading a save doesn't play upgrade sounds
 
 signal sugar_rush_changed(stacks: int)
 
@@ -118,11 +129,18 @@ func _ready() -> void:
 		_base_rot[s] = s.rotation
 	_start_idle()
 	_make_capacity_label()
+	# The game scene loads the save right after this _ready(); give it a moment before sounds are allowed.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_upgrade_sfx_enabled = true
 
 func _refresh_stats(_upgrade: UpgradeResource = null) -> void:
+	var old_capacity := sugar_holding_capacity
 	max_speed = stats.move_speed
 	sugar_holding_capacity = stats.holding_capacity
 	_update_skin()
+	if _upgrade_sfx_enabled and sugar_holding_capacity > old_capacity:
+		AudioManager.play("capacity_upgrade")
 
 
 ## Closest point on the spoon's body (a line) to a world position.
@@ -148,6 +166,24 @@ func _head_distance(point: Vector2) -> float:
 	if d > 0.001 and absf(angle_difference(f.angle(), to_arc.angle())) > deg_to_rad(reach_arc_deg) * 0.5:
 		return INF
 	return d
+
+
+## Handled the instant the key / button goes down (not polled once per physics frame), so swings,
+## feeding and dashes respond on the very frame of the press - also during the parry slow motion.
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact"):
+		if not is_dashing:
+			_interact()
+	elif event.is_action_pressed("dash"):
+		_try_dash()
+
+
+func _try_dash() -> void:
+	if not can_dash or is_dashing:
+		return
+	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if input_dir != Vector2.ZERO:
+		start_dash(input_dir)
 
 
 ## E: feed the pond if standing at its mouth, otherwise swing the spoon.
@@ -337,9 +373,6 @@ func _physics_process(delta: float) -> void:
 		_keep_inside_pond()
 		return
 
-	if Input.is_action_just_pressed("interact"):
-		_interact()
-
 	if _sweep_active:
 		_try_grab_cube()
 
@@ -376,8 +409,6 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(input_dir * _current_move_speed(), accel * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
-	if Input.is_action_just_pressed("dash") and can_dash and input_dir != Vector2.ZERO:
-		start_dash(input_dir)
 
 	move_and_slide()
 	_keep_inside_pond()
@@ -426,21 +457,21 @@ func pop(strength: float = 0.25) -> void:
 	t.tween_callback(_resume)
 
 
+## Called by the stealer the moment a parry lands (the instant Space is pressed in range).
 func do_backflip() -> void:
 	if _flipping:
 		return
 	_flipping = true
 	var base_y := sprite.position.y
 
-	# 1) White + hitstop
+	# 1) Everything that must happen on the very frame of the key press:
+	#    sound, white flash, camera punch-in, freeze, then slow motion (see parry_fx.gd)
+	AudioManager.play("parry")
 	_set_flash(1.0)
-	var prev_time_scale := Engine.time_scale
-	Engine.time_scale = 0.0
-	for i in hitstop_frames:
-		await get_tree().process_frame   # still fires while time_scale is 0
-	Engine.time_scale = prev_time_scale
+	_start_parry_fx()
 
-	# 2) The flip (spin + fade the white out)
+	# 2) The flip (spin + fade the white out). Tweens run on game time, so they sit still during the
+	#    freeze and play in slow motion afterwards.
 	pop(0.3)
 	var t := create_tween().set_parallel(true)
 	t.tween_property(self, "_flip_offset", -TAU, flip_time) \
@@ -459,9 +490,23 @@ func do_backflip() -> void:
 	_flipping = false
 
 
+func _start_parry_fx() -> void:
+	if _parry_fx == null or not is_instance_valid(_parry_fx):
+		_parry_fx = PARRY_FX.new()
+		add_child(_parry_fx)
+	_parry_fx.hitstop = parry_hitstop_time
+	_parry_fx.slow_scale = parry_slowmo_scale
+	_parry_fx.slow_time = parry_slowmo_time
+	_parry_fx.release_time = parry_release_time
+	_parry_fx.zoom_in_factor = parry_zoom
+	_parry_fx.zoom_in_time = parry_zoom_time
+	_parry_fx.follow_amount = parry_zoom_follow
+	_parry_fx.start(self)
+
+
 func _set_flash(v: float) -> void:
 	if sprite.material is ShaderMaterial:
-		sprite.material.set_shader_parameter("flash_intensity", v)
+		sprite.material.set_shader_parameter("parry_flash", v)
 	else:
 		# fallback if the sprite has no flash shader
 		sprite.self_modulate = Color.WHITE.lerp(Color(8, 8, 8), v)

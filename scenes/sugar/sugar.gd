@@ -49,6 +49,7 @@ var _bounce_lock := 0.0
 var is_shader_visible:bool = false
 var _age := 0.0
 var _dissolving := false
+var _dying := false
 var _sprite_base_scale := Vector2.ONE
 
 func _ready() -> void:
@@ -60,6 +61,7 @@ func _ready() -> void:
 	velocity = Vector2.from_angle(randf() * TAU) * wander_speed
 	_set_anim(&"idle")
 	_make_value_label()
+	_ensure_follow()
 
 
 func _process(delta: float) -> void:
@@ -136,6 +138,17 @@ func _physics_process(delta: float) -> void:
 
 	if flip_with_direction and absf(velocity.x) > 1.0:
 		sprite.flip_h = velocity.x > 0.0
+
+
+## The follow behaviour comes from base_sugar.tres. If that file can't be loaded (for example a
+## folder-name capitalisation mismatch, which breaks on Linux / the web build but not on Windows/Mac),
+## the cube would silently never follow the spoon. Fall back to a built-in one so it always works.
+func _ensure_follow() -> void:
+	if follow != null and follow.has_method("compute_velocity"):
+		return
+	push_warning("sugar: follow behaviour missing, using the built-in default (check scenes/sugar/base_sugar.tres)")
+	follow = FollowBehaviorNode.new()
+	follow.speed = 1000.0
 
 
 # ------------------------------------------------------------------ upgrade effects
@@ -225,11 +238,11 @@ func _follow_target() -> void:
 
 ## Called by the player when E is pressed close enough.
 func pick_up(by: Node2D) -> void:
-	SoundEffects.play(SoundEffects.catch_cube)
 	target = by
 	is_following = true
 	set_highlight(false)
 	_set_anim(&"carried")
+	SoundEffects.play(SoundEffects.catch_cube)   # last, so a sound problem can never stop the cube from sticking
 
 
 ## Brightens the cube that E would pick up right now.
@@ -302,9 +315,25 @@ func _update_value_label() -> void:
 	var t := clampf(float(v - 1) / maxf(float(full - 1), 1.0), 0.0, 1.0)
 	_value_label.add_theme_color_override("font_color", Color.from_hsv(lerpf(0.0, 0.33, t), 0.85, 1.0))
 
-func die():
+## A sugar thief hit this cube: it pops into particles and is gone (it no longer counts as carried).
+func die() -> void:
+	if _dying:
+		return
+	_dying = true
+	_dissolving = true            # stops all movement / blinking logic
+	is_following = false
+	remove_from_group("sugar_cubes")
+	velocity = Vector2.ZERO
+	sprite.visible = false
+	_value_label.visible = false
+	$CollisionShape2D.set_deferred("disabled", true)
+	separation_area.set_deferred("monitoring", false)
 	death_p.emitting = true
-	
+	# safety net in case the particles' finished signal never arrives
+	await get_tree().create_timer(2.0).timeout
+	if is_instance_valid(self):
+		queue_free()
+
 
 func _on_cpu_particles_2d_finished() -> void:
 	queue_free()

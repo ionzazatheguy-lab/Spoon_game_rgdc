@@ -22,12 +22,16 @@ enum State { WARNING, LAUNCHED, PARRIED }
 @export var lifetime_after_launch := 5.0
 @export var screen_margin := 60.0       # how far inside the screen edge the icon sits
 @export var icon_ahead_offset := 120.0  # icon distance ahead of the enemy if it's already on screen
+## Space pressed up to this many seconds BEFORE the enemy reaches the parry zone still counts
+## (so a slightly early press is not thrown away).
+@export var parry_buffer := 0.15
 
 var state := State.WARNING
 var direction := Vector2.RIGHT
 var speed := 0.0
 var _timer := 0.0
 var _player_in_zone := false
+var _parry_buffered_until_ms := 0
 var player: Node2D
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -62,10 +66,29 @@ func _ready() -> void:
 	parry_zone.area_exited.connect(_on_zone_exited)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	# Space pressed while the enemy is flying AND the player is inside its parry zone
-	if event.is_action_pressed("parry") and state == State.LAUNCHED and _player_in_zone:
-		_parry()
+func _input(event: InputEvent) -> void:
+	# _input, not _unhandled_input: Space is also "ui_accept", so a focused UI button would
+	# swallow the key before the parry ever saw it. This way the parry reacts the instant Space goes down.
+	if not event.is_action_pressed("parry"):
+		return
+	if not _try_parry():
+		# too early (or nothing in range yet): remember the press for a split second
+		_parry_buffered_until_ms = Time.get_ticks_msec() + int(parry_buffer * 1000.0)
+
+
+## Parries right now if the enemy is flying and the spoon is inside the parry zone.
+func _try_parry() -> bool:
+	if state != State.LAUNCHED or not _in_zone_now():
+		return false
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused != null:
+		focused.release_focus()   # so the same Space press can't also click a focused button
+	_parry()
+	return true
+
+
+func _in_zone_now() -> bool:
+	return _player_in_zone or (is_instance_valid(player) and parry_zone.overlaps_body(player))
 
 
 func _physics_process(delta: float) -> void:
@@ -77,6 +100,8 @@ func _physics_process(delta: float) -> void:
 			if _timer >= warning_time:
 				_launch()
 		State.LAUNCHED, State.PARRIED:
+			if state == State.LAUNCHED and Time.get_ticks_msec() <= _parry_buffered_until_ms:
+				_try_parry()   # Space was pressed a moment ago; now the enemy is in range
 			global_position += direction * speed * delta
 			if _timer >= lifetime_after_launch:
 				queue_free()
@@ -125,9 +150,13 @@ func _launch() -> void:
 
 
 func _parry() -> void:
+	_parry_buffered_until_ms = 0
+	# Feedback first: sound, zoom, hit-stop and slow-mo all start on the very frame of the key press.
+	if is_instance_valid(player) and player.has_method("do_backflip"):
+		player.do_backflip()
+	if is_instance_valid(player) and player.has_method("add_sugar_rush"):
+		player.add_sugar_rush()
 
-	
-		
 	state = State.PARRIED
 	_timer = 0.0
 	direction = -direction          # fly back the way it came
@@ -135,11 +164,7 @@ func _parry() -> void:
 	rotation = direction.angle()
 	sprite.modulate = Color.GREEN
 	parry_zone.set_deferred("monitoring", false)   # zone is done, stop listening
-	if is_instance_valid(player) and player.has_method("do_backflip"):
-		player.do_backflip()
-	if is_instance_valid(player) and player.has_method("add_sugar_rush"):
-		print("rush added")
-		player.add_sugar_rush()
+
 
 func _on_zone_entered(other: Node) -> void:
 	if other.is_in_group("player"):

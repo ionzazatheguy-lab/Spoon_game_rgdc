@@ -178,6 +178,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_X):
 		_skip_all = true
 		_advance = true
+		AudioManager.skip_lead_in()   # skipped: the menu music starts now instead of after the opening track
 	elif (event is InputEventMouseButton and event.pressed) \
 			or (event is InputEventKey and event.pressed and not event.echo
 				and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER or event.keycode == KEY_Z)):

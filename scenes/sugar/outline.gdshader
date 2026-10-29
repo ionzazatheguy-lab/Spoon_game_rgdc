@@ -93,6 +93,8 @@ float in_range(vec2 size, sampler2D tex, vec2 uv) {
 }
 
 void fragment() {
+	// Keep the node's modulate / self_modulate (highlight glow, dissolve fade, blink). Overwriting COLOR threw it away.
+	vec4 modulate = COLOR;
 	if (max(maxLineWidth, minLineWidth) > 0.0) {
 		// Correct image size to for outline in frame.
 		vec2 uv = UV;
@@ -111,6 +113,8 @@ void fragment() {
 			finalColor.a *= outline_opacity;
 			newColor = finalColor;
 		}
-		COLOR = newColor;
+		COLOR = newColor * modulate;
+	} else {
+		COLOR = texture(TEXTURE, UV) * modulate;
 	}
 }

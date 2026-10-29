@@ -167,6 +167,7 @@ func try_feed(player: Node) -> bool:
 
 	if combo:
 		_show_combo(total)
+		_play_combo_sound(cubes.size(), player)
 
 	_show_gain(total, combo_bonus, rush_bonus)
 
@@ -175,6 +176,21 @@ func try_feed(player: Node) -> bool:
 	fed.emit(cubes.size())
 
 	return true
+
+# ------------------------------------------------------------------ combo sound
+
+## Bigger combos get a bigger sound: Combo1 .. Combo4 as the cube count grows,
+## and MaxCombo when the whole spoon (every slot) is fed at once.
+func _play_combo_sound(cube_count: int, player: Node) -> void:
+	var capacity: int = cube_count
+	if "sugar_holding_capacity" in player:
+		capacity = player.sugar_holding_capacity
+	if cube_count >= capacity:
+		AudioManager.play("max_combo")
+		return
+	var tier := clampi(cube_count - combo_min_cubes, 0, 3) + 1   # 1..4
+	AudioManager.play("combo%d" % tier)
+
 
 # ------------------------------------------------------------------ combo text
 

@@ -16,6 +16,9 @@ const SFX_BUS := "SFX"
 const SFX_DIR := "res://assets/audio/sfx/"
 const MUSIC_DIR := "res://assets/audio/music/"
 
+## How many times the loop part of a "intro + loop" track is chained (max 63). 48 x 53 s = ~42 minutes.
+const MUSIC_LOOP_REPEATS := 48
+
 @export var pool_size := 16
 @export var music_fade_time := 1.0
 
@@ -28,6 +31,8 @@ var _next_player := 0
 var _music_player: AudioStreamPlayer
 var _music_tween: Tween
 var _music_name := ""
+var _queued_track := ""        # starts when the current "lead_in" track ends
+var _lead_in_skipped := false
 var _muffle: AudioEffectLowPassFilter
 
 
@@ -48,10 +53,29 @@ func _define_sounds() -> void:
 	# the pond's dialogue blip you already have:
 	_add_sfx("dialogue", ["res://assets/sound_efffects/Dialogue.wav"], 0.0)
 
-	# name, file, volume_db
-	_add_music("menu", MUSIC_DIR + "menu.ogg")
-	_add_music("game", MUSIC_DIR + "game.ogg")
-	_add_music("ending", MUSIC_DIR + "ending.ogg")
+	# --- new sound effects (assets/audio/sfx/) ---
+	# the last number is a cooldown in ms, so one event can never stack the same sound twice
+	_add_sfx("parry",            [SFX_DIR + "Parry.wav"],            0.0, 0.0, 150)
+	_add_sfx("capacity_upgrade", [SFX_DIR + "Capacity_upgrade.wav"], 0.0, 0.0, 150)
+	# feeding several cubes at once: Combo1 (smallest) ... Combo4, MaxCombo = a completely full spoon
+	_add_sfx("combo1",           [SFX_DIR + "Combo1.wav"],           0.0, 0.0, 150)
+	_add_sfx("combo2",           [SFX_DIR + "Combo2.wav"],           0.0, 0.0, 150)
+	_add_sfx("combo3",           [SFX_DIR + "Combo3.wav"],           0.0, 0.0, 150)
+	_add_sfx("combo4",           [SFX_DIR + "Combo4.wav"],           0.0, 0.0, 150)
+	_add_sfx("max_combo",        [SFX_DIR + "MaxCombo.wav"],         0.0, 0.0, 150)
+
+	# --- music (assets/audio/music/) ---
+	# name, file, volume_db, options
+	#   fade_in   : seconds. 0 = start at full volume (the file already fades in by itself)
+	#   lead_in   : true = a menu that opens right after this track waits for it to finish
+	#   loop_file : played after `file` and repeated forever (gapless)
+	#   loop      : true = repeat `file` itself forever
+	_add_music("opening", MUSIC_DIR + "Opening_scene.wav", 0.0, {"fade_in": 0.25, "lead_in": true})
+	# Main_theme.wav has its own fade-in, then Main_theme_loop.wav repeats forever
+	_add_music("menu", MUSIC_DIR + "Main_theme.wav", 0.0,
+		{"loop_file": MUSIC_DIR + "Main_theme_loop.wav", "fade_in": 0.0})
+	_add_music("ending", MUSIC_DIR + "Ending_scene.wav", 0.0, {"fade_in": 0.25})
+	_add_music("game", MUSIC_DIR + "game.ogg")   # no game track yet: silent until you add one
 ## ---------------------------------------------------------------------------
 
 
@@ -66,6 +90,7 @@ func _ready() -> void:
 		_players.append(p)
 	_music_player = AudioStreamPlayer.new()
 	_music_player.bus = MUSIC_BUS
+	_music_player.finished.connect(_on_music_finished)
 	add_child(_music_player)
 
 
@@ -156,16 +181,83 @@ func _numbered(base: String, count: int, ext := "wav") -> Array:
 
 # ------------------------------------------------------------------ music
 
-func _add_music(track_name: String, file: String, volume_db := 0.0) -> void:
+## options: fade_in (seconds), lead_in (bool), loop (bool), loop_file (String). See _define_sounds().
+func _add_music(track_name: String, file: String, volume_db := 0.0, options := {}) -> void:
+	var main_stream: AudioStream = null
 	if ResourceLoader.exists(file):
-		_music[track_name] = {"stream": load(file), "volume_db": volume_db}
+		main_stream = load(file)
+
+	var loop_file: String = options.get("loop_file", "")
+	var loop_stream: AudioStream = null
+	if loop_file != "" and ResourceLoader.exists(loop_file):
+		loop_stream = load(loop_file)
+	elif options.get("loop", false) and main_stream != null:
+		main_stream = _make_looping(main_stream.duplicate())
+
+	var stream: AudioStream = main_stream
+	var repeat_stream: AudioStream = null
+	if loop_stream != null:
+		# After the stream ends by itself, this one repeats forever (WAV loop points set in code).
+		repeat_stream = _make_looping(loop_stream.duplicate())
+		if main_stream != null:
+			# Intro first, then the loop copied many times in a row. A playlist plays its entries
+			# back to back with no gap, so there is no hitch at the intro -> loop join or at any
+			# loop point for the first ~40 minutes. (repeat_stream takes over after that.)
+			var playlist := AudioStreamPlaylist.new()
+			playlist.stream_count = 1 + MUSIC_LOOP_REPEATS
+			playlist.set_list_stream(0, main_stream)
+			for i in MUSIC_LOOP_REPEATS:
+				playlist.set_list_stream(1 + i, loop_stream)
+			playlist.fade_time = 0.0   # no crossfade: each part picks up exactly where the last one ends
+			playlist.loop = false
+			stream = playlist
+		else:
+			stream = repeat_stream
+	if stream == null:
+		return
+
+	_music[track_name] = {
+		"stream": stream,
+		"volume_db": volume_db,
+		"fade_in": options.get("fade_in", -1.0),    # < 0 = use music_fade_time
+		"lead_in": options.get("lead_in", false),
+		"repeat_stream": repeat_stream,
+	}
+
+
+## Makes a stream repeat forever without a gap (WAV needs its loop points set in code).
+func _make_looping(stream: AudioStream) -> AudioStream:
+	if stream is AudioStreamWAV:
+		var wav := stream as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = int(round(wav.get_length() * wav.mix_rate))
+	elif "loop" in stream:
+		stream.set("loop", true)   # ogg / mp3
+	return stream
 
 
 ## Fades out whatever is playing and fades the named track in. Does nothing if
 ## that track is already playing.
-func play_music(track_name: String) -> void:
+##
+## after_lead_in = true: if the current track is a "lead_in" (the opening scene
+## music), let it finish first and start this one right after, instead of cutting it.
+func play_music(track_name: String, after_lead_in := false) -> void:
+	if track_name == _queued_track:
+		return
 	if track_name == _music_name and _music_player.playing:
 		return
+	var current: Dictionary = _music.get(_music_name, {})
+	if after_lead_in and not _lead_in_skipped and _music_player.playing \
+			and current.get("lead_in", false) and _music.has(track_name):
+		_queued_track = track_name
+		return
+	_start_music(track_name)
+
+
+func _start_music(track_name: String, instant := false) -> void:
+	_queued_track = ""
+	_lead_in_skipped = false
 	_music_name = track_name
 	if _music_tween:
 		_music_tween.kill()
@@ -173,18 +265,39 @@ func play_music(track_name: String) -> void:
 	if track.is_empty():
 		fade_out_music()
 		return
+	var fade_in: float = track.fade_in if track.fade_in >= 0.0 else music_fade_time
 	_music_tween = create_tween()
-	if _music_player.playing:
+	if _music_player.playing and not instant:
 		_music_tween.tween_property(_music_player, "volume_db", -60.0, music_fade_time * 0.5)
 	_music_tween.tween_callback(func():
 		_music_player.stream = track.stream
-		_music_player.volume_db = -60.0
+		_music_player.volume_db = track.volume_db if fade_in <= 0.0 else -60.0
 		_music_player.play())
-	_music_tween.tween_property(_music_player, "volume_db", track.volume_db, music_fade_time)
+	if fade_in > 0.0:
+		_music_tween.tween_property(_music_player, "volume_db", track.volume_db, fade_in)
+
+
+## The opening slideshow calls this when the player skips it, so the menu music
+## starts right away instead of waiting for the rest of the opening track.
+func skip_lead_in() -> void:
+	_lead_in_skipped = true
+	_queued_track = ""
+
+
+func _on_music_finished() -> void:
+	if _queued_track != "":
+		_start_music(_queued_track, true)
+		return
+	var track: Dictionary = _music.get(_music_name, {})
+	var again: AudioStream = track.get("repeat_stream", null)
+	if again != null:
+		_music_player.stream = again
+		_music_player.play()
 
 
 func fade_out_music() -> void:
 	_music_name = ""
+	_queued_track = ""
 	if _music_tween:
 		_music_tween.kill()
 	_music_tween = create_tween()
@@ -194,6 +307,7 @@ func fade_out_music() -> void:
 
 func stop_music() -> void:
 	_music_name = ""
+	_queued_track = ""
 	if _music_tween:
 		_music_tween.kill()
 	_music_player.stop()

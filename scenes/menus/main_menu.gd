@@ -32,7 +32,8 @@ func _ready() -> void:
 
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	AudioManager.play_music(music_track)
+	# If the opening scene music is still playing, let it finish: the main theme starts right after it.
+	AudioManager.play_music(music_track, true)
 
 	_build_background()
 	_build_ambient_particles()

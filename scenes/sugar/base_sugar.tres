@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="FollowBehavior" format=3 uid="uid://bkcgyvhc1g7pl"]
+[gd_resource type="Resource" script_class="FollowBehaviorNode" format=3 uid="uid://bkcgyvhc1g7pl"]
 
-[ext_resource type="Script" uid="uid://dcna1c87i1kjd" path="res://resources/following_system/follow_behaviour.gd" id="1_2t5be"]
+[ext_resource type="Script" uid="uid://b34lvw003340h" path="res://Resources/following_system/follow_behaviour.gd" id="1_2t5be"]
 
 [resource]
 script = ExtResource("1_2t5be")
 speed = 1000.0
-metadata/_custom_type_script = "uid://dcna1c87i1kjd"
+metadata/_custom_type_script = "uid://b34lvw003340h"
