@@ -4,6 +4,9 @@ const SUGAR_SCENE := preload("res://scenes/sugar/sugar.tscn")
 const LILYPAD_SCENE := preload("res://scenes/LilyPad/lily_pad.tscn")
 const STEALER_SCENE := preload("res://scenes/stealer_enemy/stealer.tscn")
 const SAVE_POINT := preload("res://scenes/save_point/save_point.gd")
+var custom_font = preload("res://assets/pond/Fraunces-Italic-VariableFont_SOFT,WONK,opsz,wght.ttf")
+const MAIN_THEME_LOOP = preload("uid://cg1pjiglyf02q")
+
 @export var debug_sugar_key := true   # F1 = +50 sugar. Untick before releasing!
 @export_group("Saving")
 @export var save_point_offset := Vector2(0, 2350)  # from the pond centre; the pond art ends near y=2000
@@ -48,9 +51,10 @@ var _dash_was_ready := true
 var _hud: Label
 var _spawn_timer := 0.0
 
+@onready var audio_stream_player_2d: AudioStreamPlayer2D = $AudioStreamPlayer2D
 
 func _ready() -> void:
-	
+	audio_stream_player_2d.playing = true
 	
 	add_child(preload("res://scenes/menus/pause_menu.tscn").instantiate())
 	AudioManager.play_music("game")
@@ -120,6 +124,7 @@ func _build_hud() -> void:
 	_hud.custom_minimum_size = Vector2(1200, 0)
 	_hud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hud.add_theme_font_size_override("font_size", 40)
+	_hud.add_theme_font_override("font", custom_font)
 	_hud.add_theme_color_override("font_outline_color", Color.BLACK)
 	_hud.add_theme_constant_override("outline_size", 10)
 	hud_layer.add_child(_hud)

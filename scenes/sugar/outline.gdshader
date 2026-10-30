@@ -1,46 +1,31 @@
 shader_type canvas_item;
 
-// Max distance from texture.
-uniform float maxLineWidth: hint_range(0.0, 100.0) = 32;
-// Min distance from texture.
-uniform float minLineWidth: hint_range(0.0, 100.0) = 4.5;
-// How often to recompute the outline.
+uniform float maxLineWidth: hint_range(0.0, 100.0) = 24.0;
+uniform float minLineWidth: hint_range(0.0, 100.0) = 8.0;
 uniform float speed: hint_range(0.0, 10.0) = 1.0;
-// How big the outline blotches are.
 uniform float blockSize: hint_range(0.001, 100.0) = 20.0;
-// The outline color.
 uniform vec4 color: source_color = vec4(1.0, 0.84, 0.0, 1.0);
-// Used to compensate for alpha values.
 uniform float tolerance: hint_range(0.0, 0.999) = 0.0;
-// Opacity of the outline.
-uniform float outline_opacity: hint_range(0.0, 1.0) = 1.0;
+uniform float outline_opacity: hint_range(0.0, 1.0) = 0.0;
 
-// Compensate UV for outline.
-void vertex() {
-	VERTEX = vec2(VERTEX.x * (1.0 + TEXTURE_PIXEL_SIZE.x * max(maxLineWidth, minLineWidth) * 2.0), VERTEX.y * (1.0 + TEXTURE_PIXEL_SIZE.y * max(maxLineWidth, minLineWidth) * 2.0));
-}
+// Set per frame by the script (harmless if you use separate images)
+uniform vec2 region_pos = vec2(0.0);
+uniform vec2 region_size = vec2(1.0);
 
-// Checks a fragment for the edge of an uv.
 bool border(vec2 uv) {
 	vec2 uvBorder = abs(uv - vec2(0.5));
 	return max(step(0.5, uvBorder.x), step(0.5, uvBorder.y)) > 0.0;
 }
 
-// Gets alpha of given fragment if not near the edge.
-float get_alpha(sampler2D tex, vec2 uv){
-	float res = 0.0;
-	if (!border(uv)) {
-		res = texture(tex, uv).a;
-	}
-	return res;
+float get_alpha(sampler2D tex, vec2 uv) {
+	if (border(uv)) return 0.0;
+	return texture(tex, region_pos + uv * region_size).a;
 }
 
-// Pseudorandom number
 float hash(vec2 p, float s) {
 	return fract(35.1 * sin(dot(vec3(112.3, 459.2, 753.2), vec3(p, s))));
 }
 
-// Noise function.
 float noise(vec2 p, float s) {
 	vec2 d = vec2(0, 1);
 	vec2 b = floor(p);
@@ -50,7 +35,6 @@ float noise(vec2 p, float s) {
 		mix(hash(b + d.xy, s), hash(b + d.yy, s), f.x), f.y);
 }
 
-// Randomize line width at fragment.
 float get_line_width(vec2 p, float s) {
 	p /= blockSize;
 	float w = 0.0;
@@ -60,61 +44,35 @@ float get_line_width(vec2 p, float s) {
 		p /= 2.0;
 		intensity /= 2.0;
 	}
-	
 	return mix(maxLineWidth, minLineWidth, w);
 }
 
-// Checks for neighboring pixels.
-float compute_outline(vec2 size, sampler2D tex, vec2 uv) {
-	float res = 0.0;
-	for (float i = -1.0; i < 2.0; i += 2.0) {
-		res += get_alpha(tex, uv + vec2(i * size.x, 0.0));
-		res += get_alpha(tex, uv + vec2(0.0, i * size.y));
-		for (float j = -1.0; j < 2.0; j += 2.0) {
-			res += get_alpha(tex, uv + vec2(i * size.x, j * size.y));
-			res += get_alpha(tex, uv + vec2(i * size.x, j * size.y * 0.5));
-		}
-	}
-	return res;
-}
-
-// Checks for neighboring pixels.
+// Samples rings out to the line width, so the outline is one solid band.
 float in_range(vec2 size, sampler2D tex, vec2 uv) {
 	float res = 0.0;
-	for (float i = -1.0; i < 2.0; i += 2.0) {
-		res += get_alpha(tex, uv + vec2(i * size.x, 0.0));
-		res += get_alpha(tex, uv + vec2(0.0, i * size.y));
-		for (float j = -1.0; j < 2.0; j += 2.0) {
-			res += get_alpha(tex, uv + vec2(i * size.x, j * size.y));
-			res += get_alpha(tex, uv + vec2(i * size.x, j * size.y * 0.5));
+	for (int r = 1; r <= 4; r++) {
+		float k = float(r) / 4.0;
+		for (int a = 0; a < 16; a++) {
+			float ang = float(a) * 0.392699; // 2*PI / 16
+			res += get_alpha(tex, uv + vec2(cos(ang), sin(ang)) * size * k);
 		}
 	}
 	return res;
 }
 
 void fragment() {
-	// Keep the node's modulate / self_modulate (highlight glow, dissolve fade, blink). Overwriting COLOR threw it away.
 	vec4 modulate = COLOR;
-	if (max(maxLineWidth, minLineWidth) > 0.0) {
-		// Correct image size to for outline in frame.
-		vec2 uv = UV;
-		uv -= vec2(0.5);
-		vec2 edge = TEXTURE_PIXEL_SIZE * max(maxLineWidth, minLineWidth) * 2.0;
-		uv = uv + uv * edge;
-		uv += vec2(0.5);
-		
-		// Apply outline.
-		vec4 newColor = texture(TEXTURE, uv);
-		if (newColor.a <= tolerance || border(uv)) {
-			float timeStep = floor(TIME * speed);
-			vec2 size = TEXTURE_PIXEL_SIZE;
-			size *= get_line_width(uv / TEXTURE_PIXEL_SIZE, timeStep);
-			vec4 finalColor = step(1.0 - tolerance, in_range(size, TEXTURE, uv)) * color;
-			finalColor.a *= outline_opacity;
-			newColor = finalColor;
-		}
-		COLOR = newColor * modulate;
-	} else {
-		COLOR = texture(TEXTURE, UV) * modulate;
+	vec4 tex = texture(TEXTURE, UV);
+	vec4 result = tex;
+
+	if (tex.a <= tolerance && outline_opacity > 0.0) {
+		vec2 px = TEXTURE_PIXEL_SIZE / region_size;
+		vec2 luv = (UV - region_pos) / region_size;
+		float timeStep = floor(TIME * speed);
+		vec2 size = px * get_line_width(luv / px, timeStep);
+		vec4 o = step(1.0 - tolerance, in_range(size, TEXTURE, luv)) * color;
+		o.a *= outline_opacity;
+		result = o;
 	}
+	COLOR = result * modulate;
 }
