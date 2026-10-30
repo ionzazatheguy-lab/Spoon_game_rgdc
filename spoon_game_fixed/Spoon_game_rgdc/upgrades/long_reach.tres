@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://bgonc4vhpc7xe"]
+
+[ext_resource type="Texture2D" uid="uid://dttuyafnxki0t" path="res://upgrades/Long Reach.png" id="1_lh4le"]
+[ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "long_reach"
+title = "Long Reach"
+description = "Grab cubes from further away (+91% reach)"
+icon = ExtResource("1_lh4le")
+stat_to_upgrade = 4
+increment_value = 200.0
+resource_costs = {
+"sugar": 10
+}
+grid_position = Vector2i(0, 2)
+metadata/_custom_type_script = "uid://xvwmocnbawp6"

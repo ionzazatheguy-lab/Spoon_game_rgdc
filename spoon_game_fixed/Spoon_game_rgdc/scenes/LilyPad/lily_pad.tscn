@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://bsh0om6c6bd83"]
+
+[ext_resource type="Script" uid="uid://6fi2lbc2iy3c" path="res://scenes/LilyPad/lily_pad.gd" id="1_hlt2h"]
+[ext_resource type="Texture2D" uid="uid://corm0gnc7kvah" path="res://assets/pond/LilyPad.png" id="2_sqlhw"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rki0f"]
+radius = 172.04651
+
+[node name="LilyPad" type="CharacterBody2D" unique_id=1472477272 groups=["lilypads"]]
+script = ExtResource("1_hlt2h")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1239507969]
+texture = ExtResource("2_sqlhw")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1818151496]
+position = Vector2(-55, 17)
+shape = SubResource("CircleShape2D_rki0f")
+
+[node name="Timer" type="Timer" parent="." unique_id=421107958]
+wait_time = 7.0
+one_shot = true
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

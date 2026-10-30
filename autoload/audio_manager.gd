@@ -50,8 +50,9 @@ func _define_sounds() -> void:
 	_add_sfx("upgrade",  _numbered("upgrade", 1),  0.0)
 	_add_sfx("ui_hover", _numbered("ui_hover", 1), 0.04, -8.0)
 	_add_sfx("ui_click", _numbered("ui_click", 2), 0.04)
-	# the pond's dialogue blip you already have:
+	# the pond's dialogue blip:
 	_add_sfx("dialogue", ["res://assets/sound_efffects/Dialogue.wav"], 0.0)
+	_add_sfx("upgrade_notification", [SFX_DIR + "res://scenes/ui/Notification.wav"], 0.0, 0.0, 500)
 
 	# --- new sound effects (assets/audio/sfx/) ---
 	# the last number is a cooldown in ms, so one event can never stack the same sound twice

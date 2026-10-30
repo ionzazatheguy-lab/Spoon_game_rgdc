@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://csaf1cxxis4p1"]
+
+[ext_resource type="Script" uid="uid://cad4460itwk60" path="res://scenes/menus/slideshow.gd" id="1_show"]
+[ext_resource type="Texture2D" uid="uid://owu8e4avxvly" path="res://assets/pond/Ending.png" id="2_nu3pn"]
+[ext_resource type="AudioStream" uid="uid://cudq8r3ikbluj" path="res://assets/sound_efffects/Dialogue ver2.wav" id="3_o2wfx"]
+
+[node name="EndingSlideshow" type="Control" unique_id=14693605]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_show")
+slides = Array[Texture2D]([null, ExtResource("2_nu3pn")])
+captions = ["It worked. The warmth is back!", "it was only after great many cubes have laid their lives, could the spoon have a chance at bringing back the warmth, and that was, indeed, a chance well taken. the cold is no more .."]
+next_scene = "res://scenes/menus/credits.tscn"
+music_track = "ending"
+typing_sound = ExtResource("3_o2wfx")
+use_undertale_sepia = false

@@ -16,8 +16,10 @@
 [ext_resource type="PackedScene" uid="uid://2d51dva70unu" path="res://scenes/player/upgrade_system/UpgradeTree.tscn" id="10_klclm"]
 [ext_resource type="Texture2D" uid="uid://wwoht3y0cpnp" path="res://assets/Background/Grass.png" id="11_bgqqn"]
 [ext_resource type="Texture2D" uid="uid://ulqixo7iauae" path="res://assets/kenney_ui-pack-space-expansion/PNG/Blue/Double/bar_round_gloss_small.png" id="15_pjgw2"]
+[ext_resource type="Script" uid="uid://dyrifmqsrinft" path="res://scenes/ui/upgrade_notifier.gd" id="16_awrux"]
 [ext_resource type="Texture2D" uid="uid://du87uu8v0o0gg" path="res://assets/kenney_ui-pack-space-expansion/PNG/Yellow/Double/bar_round_gloss_small.png" id="16_mwix2"]
 [ext_resource type="Script" uid="uid://der0jjnljfw0x" path="res://scenes/progressbar/progress_bar.gd" id="17_pjgw2"]
+[ext_resource type="AudioStream" uid="uid://xooyfr02yc1w" path="res://scenes/ui/Notification.wav" id="17_v03sn"]
 [ext_resource type="FontFile" uid="uid://dyb05bv33g8kk" path="res://assets/kenney_ui-pack-space-expansion/Font/Kenney Future.ttf" id="18_mwix2"]
 
 [sub_resource type="Resource" id="Resource_ep3ys"]
@@ -209,8 +211,19 @@ texture = ExtResource("11_bgqqn")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1295166646]
 
 [node name="UpgradeTree" parent="CanvasLayer" unique_id=1031037791 instance=ExtResource("10_klclm")]
+tab_names = ["Upgrades", "Advanced"]
 
 [node name="Dialog" parent="CanvasLayer" unique_id=1292115522 instance=ExtResource("5_y3j0m")]
+visible = false
+
+[node name="Control" type="Control" parent="CanvasLayer" unique_id=682307235]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("16_awrux")
+notification_sound = ExtResource("17_v03sn")
+sound_volume_db = 1.0
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1810212279]
 zoom = Vector2(0.25, 0.25)

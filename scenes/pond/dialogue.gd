@@ -128,7 +128,7 @@ func _show_page() -> void:
 	dialogue_text.add_theme_font_size_override("font_size", _font_size)
 	dialogue_text.text = _pages[_page]
 	dialogue_text.visible_ratio = 0.0
-
+	
 	_clear_buttons()
 	if _page < _pages.size() - 1:
 		_add_button("Next (%d/%d)" % [_page + 1, _pages.size()], func() -> void:
@@ -210,9 +210,14 @@ func _add_button(text: String, on_pressed: Callable) -> Button:
 	var button := Button.new()
 	action_buttons_v_box_container.add_child(button)
 	button.text = text
+	button.add_theme_color_override("font_color", Color.BLACK)
+	button.add_theme_color_override("font_hover_color", Color.BLACK)
+	button.add_theme_color_override("font_pressed_color", Color.BLACK)
+	button.add_theme_color_override("font_focus_color", Color.BLACK)
+	button.add_theme_color_override("font_hover_pressed_color", Color.BLACK)
+	button.add_theme_color_override("font_disabled_color", Color(0, 0, 0, 0.5))
 	button.pressed.connect(on_pressed)
 	return button
-
 
 func create_buttons(choices_data: Array[DialogueChoice_step_1]) -> void:
 	if choices_data.is_empty():

@@ -29,6 +29,12 @@ var _reach_level := 0.0
 @export_group("Animation")
 @export var flip_with_direction := true
 
+@export_group("Outline (Picked Up)")
+@export var outline_color: Color = Color(1.0, 0.9, 0.15, 1.0)
+@export var outline_width: float = 14.0
+@export var outline_pulse_amount: float = 3.5
+@export var outline_pulse_speed: float = 5.0
+
 @export_group("Lifetime")
 @export var lifetime := 30.0          # seconds from spawn until the cube dissolves
 @export var fresh_time := 6.0         # at first the cube keeps full size and value
@@ -46,11 +52,18 @@ var _pond: Node = null
 var _player: Node2D = null
 var _bounce_lock := 0.0
 
-var is_shader_visible:bool = false
+var is_shader_visible: bool = false
 var _age := 0.0
 var _dissolving := false
 var _dying := false
 var _sprite_base_scale := Vector2.ONE
+
+# Multi-direction procedural silhouette outline node (replaces fragile UV shader outline)
+var _outline_node: Node2D = null
+var _outline_mat: ShaderMaterial = null
+var _outline_opacity: float = 0.0
+var _outline_pulse_time: float = 0.0
+var _is_highlighted: bool = false
 
 func _ready() -> void:
 	add_to_group("sugar_cubes")
@@ -59,9 +72,80 @@ func _ready() -> void:
 	var shape := $seperation_area/CollisionShape2D.shape as CircleShape2D
 	separation_radius = shape.radius
 	velocity = Vector2.from_angle(randf() * TAU) * wander_speed
+	_setup_outline_silhouette()
 	_set_anim(&"idle")
 	_make_value_label()
 	_ensure_follow()
+
+
+func _setup_outline_silhouette() -> void:
+	# Detach old UV outline material from the main sprite so it never clips or distorts
+	sprite.material = null
+
+	_outline_node = Node2D.new()
+	_outline_node.name = "OutlineSilhouette"
+	_outline_node.show_behind_parent = true
+	_outline_node.visible = false
+
+	var solid_shader := Shader.new()
+	solid_shader.code = """shader_type canvas_item;
+uniform vec4 solid_color : source_color = vec4(1.0, 0.9, 0.15, 1.0);
+void fragment() {
+	vec4 tex = texture(TEXTURE, UV);
+	COLOR = vec4(solid_color.rgb, tex.a * solid_color.a);
+}
+"""
+	_outline_mat = ShaderMaterial.new()
+	_outline_mat.shader = solid_shader
+	_outline_mat.set_shader_parameter("solid_color", Color(outline_color.r, outline_color.g, outline_color.b, 0.0))
+	_outline_node.material = _outline_mat
+
+	_outline_node.draw.connect(_draw_outline_silhouette)
+	sprite.add_child(_outline_node)
+	sprite.frame_changed.connect(func() -> void:
+		if _outline_node and _outline_node.visible:
+			_outline_node.queue_redraw()
+	)
+	sprite.animation_changed.connect(func() -> void:
+		if _outline_node and _outline_node.visible:
+			_outline_node.queue_redraw()
+	)
+
+
+func _draw_outline_silhouette() -> void:
+	if _outline_opacity <= 0.001 or sprite == null or sprite.sprite_frames == null:
+		return
+	var anim_name := sprite.animation
+	if not sprite.sprite_frames.has_animation(anim_name):
+		return
+	var tex: Texture2D = sprite.sprite_frames.get_frame_texture(anim_name, sprite.frame)
+	if tex == null:
+		return
+
+	var tex_size := tex.get_size()
+	var base_pos := sprite.offset - (tex_size * 0.5 if sprite.centered else Vector2.ZERO)
+	var flip_scale := Vector2(-1.0 if sprite.flip_h else 1.0, -1.0 if sprite.flip_v else 1.0)
+
+	var pulse := sin(_outline_pulse_time * outline_pulse_speed) * outline_pulse_amount if is_following else 0.0
+	var current_width := maxf(outline_width + pulse, 2.0)
+
+	# Draw 16-direction outer ring + 8-direction inner ring so the silhouette is completely solid and never clips UVs
+	var outer_steps := 16
+	for i in range(outer_steps):
+		var angle := (TAU * float(i)) / float(outer_steps)
+		var offset := Vector2.from_angle(angle) * current_width
+		_outline_node.draw_set_transform(offset, 0.0, flip_scale)
+		_outline_node.draw_texture(tex, base_pos)
+
+	var inner_steps := 8
+	var half_width := current_width * 0.55
+	for i in range(inner_steps):
+		var angle := (TAU * float(i)) / float(inner_steps)
+		var offset := Vector2.from_angle(angle) * half_width
+		_outline_node.draw_set_transform(offset, 0.0, flip_scale)
+		_outline_node.draw_texture(tex, base_pos)
+
+	_outline_node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _process(delta: float) -> void:
@@ -79,6 +163,12 @@ func _process(delta: float) -> void:
 		sprite.visible = int(_age * rate * 2.0) % 2 != 0   # on/off blink
 		_update_value_label()
 	_value_label.visible = show_value and sprite.visible   # blinks along with the cube
+
+	if _outline_node != null and _outline_node.visible:
+		if is_following:
+			_outline_pulse_time += delta
+		_outline_node.queue_redraw()
+
 	if _age >= lifetime:
 		_dissolve()
 
@@ -101,6 +191,7 @@ func _dissolve() -> void:
 	_value_label.visible = false
 	_dissolving = true
 	is_following = false
+	_set_outline(0.0)
 	remove_from_group("sugar_cubes")   # can't be grabbed or counted any more
 	velocity = Vector2.ZERO
 	$CollisionShape2D.set_deferred("disabled", true)
@@ -137,7 +228,11 @@ func _physics_process(delta: float) -> void:
 		_bounce_off_border()
 
 	if flip_with_direction and absf(velocity.x) > 1.0:
-		sprite.flip_h = velocity.x > 0.0
+		var new_flip := velocity.x > 0.0
+		if sprite.flip_h != new_flip:
+			sprite.flip_h = new_flip
+			if _outline_node and _outline_node.visible:
+				_outline_node.queue_redraw()
 
 
 ## The follow behaviour comes from base_sugar.tres. If that file can't be loaded (for example a
@@ -212,20 +307,26 @@ func _bounce_off_border() -> void:
 		_bounce_lock = bounce_lock_time
 
 
-# ------------------------------------------------------------------ following
+# ------------------------------------------------------------------ following & outline
 
 func _set_outline(value: float) -> void:
-	if sprite.material is ShaderMaterial:
-		sprite.material.set_shader_parameter("outline_opacity", value)
+	_outline_opacity = clampf(value, 0.0, 1.0)
+	if _outline_node != null and _outline_mat != null:
+		var col := outline_color
+		col.a = outline_color.a * _outline_opacity
+		_outline_mat.set_shader_parameter("solid_color", col)
+		_outline_node.visible = _outline_opacity > 0.001
+		if _outline_node.visible:
+			_outline_node.queue_redraw()
 
 
 func _follow_target() -> void:
 	if not target or not follow:
-		if is_shader_visible :
+		if is_shader_visible:
 			_set_outline(0.0)
 			is_shader_visible = false
 		return
-	if not is_shader_visible :
+	if not is_shader_visible:
 		_set_outline(1.0)
 		is_shader_visible = true
 	velocity = follow.compute_velocity(
@@ -240,14 +341,21 @@ func _follow_target() -> void:
 func pick_up(by: Node2D) -> void:
 	target = by
 	is_following = true
-	set_highlight(false)
+	_is_highlighted = false
+	sprite.modulate = Color.WHITE
+	_outline_pulse_time = 0.0
+	is_shader_visible = true
+	_set_outline(1.0)
 	_set_anim(&"carried")
 	SoundEffects.play(SoundEffects.catch_cube)   # last, so a sound problem can never stop the cube from sticking
 
 
 ## Brightens the cube that E would pick up right now.
 func set_highlight(on: bool) -> void:
+	_is_highlighted = on
 	sprite.modulate = Color(1.5, 1.5, 0.9) if on else Color.WHITE
+	if not is_following:
+		_set_outline(0.55 if on else _reach_level)
 
 
 ## Called by the pond. Flies to the mouth, shrinks, disappears.
@@ -259,6 +367,7 @@ func deliver_to(point: Vector2) -> void:
 	sprite.visible = true
 	sprite.self_modulate.a = 1.0
 	is_following = false
+	_set_outline(0.0)
 	remove_from_group("sugar_cubes")
 	velocity = Vector2.ZERO
 	$CollisionShape2D.set_deferred("disabled", true)
@@ -279,13 +388,16 @@ func _set_anim(anim: StringName) -> void:
 	_anim = anim
 	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim):
 		sprite.play(anim)
+	if _outline_node and _outline_node.visible:
+		_outline_node.queue_redraw()
 
 ## Called by the player every frame: 0 = out of reach, 0.45 = in reach, 1 = the cube E/swing would grab.
 func set_reach(level: float) -> void:
 	if is_following or is_equal_approx(level, _reach_level):
 		return
 	_reach_level = level
-	_set_outline(level)
+	if not _is_highlighted:
+		_set_outline(level)
 
 
 func _make_value_label() -> void:
@@ -322,6 +434,7 @@ func die() -> void:
 	_dying = true
 	_dissolving = true            # stops all movement / blinking logic
 	is_following = false
+	_set_outline(0.0)
 	remove_from_group("sugar_cubes")
 	velocity = Vector2.ZERO
 	sprite.visible = false

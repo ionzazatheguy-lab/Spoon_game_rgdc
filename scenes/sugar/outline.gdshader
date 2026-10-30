@@ -1,9 +1,8 @@
 shader_type canvas_item;
 
 // Max distance from texture.
-uniform float maxLineWidth: hint_range(0.0, 100.0) = 32;
-// Min distance from texture.
-uniform float minLineWidth: hint_range(0.0, 100.0) = 4.5;
+uniform float maxLineWidth : hint_range(0.0, 100.0) = 8.0;
+uniform float minLineWidth : hint_range(0.0, 100.0) = 2.0;
 // How often to recompute the outline.
 uniform float speed: hint_range(0.0, 10.0) = 1.0;
 // How big the outline blotches are.

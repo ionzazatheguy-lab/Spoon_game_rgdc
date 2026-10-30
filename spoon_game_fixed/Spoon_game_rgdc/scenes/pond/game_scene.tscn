@@ -1,0 +1,246 @@
+[gd_scene format=3 uid="uid://dxddor174t8lw"]
+
+[ext_resource type="Script" uid="uid://vvnta16r5bwx" path="res://scenes/pond/game_scene.gd" id="1_utbpp"]
+[ext_resource type="PackedScene" uid="uid://bdccvvxxi7kc7" path="res://scenes/player/player.tscn" id="1_w5aja"]
+[ext_resource type="Texture2D" uid="uid://4oliswdqn2bv" path="res://assets/Saving/SaveArea.png" id="2_klclm"]
+[ext_resource type="Texture2D" uid="uid://bs4nf4x85up32" path="res://assets/spoon/Dash.png" id="3_07wnp"]
+[ext_resource type="Script" uid="uid://qrlwhy0m37tv" path="res://Resources/spawning_timings/spawn_tier.gd" id="3_ep3ys"]
+[ext_resource type="Script" uid="uid://x1ddkwftvgfe" path="res://scenes/pond/pond.gd" id="3_rurhu"]
+[ext_resource type="Script" uid="uid://dhf7qht4ovlrp" path="res://scenes/pond/dialogue_item.gd" id="4_kk2rg"]
+[ext_resource type="Texture2D" uid="uid://ded8sbxg3hjjs" path="res://assets/Background/Grass2.png" id="4_u18gn"]
+[ext_resource type="Script" uid="uid://csdvm53u1kv2y" path="res://scenes/pond/dialogue_choice.gd" id="5_b5spy"]
+[ext_resource type="PackedScene" uid="uid://57s6ndepfpq0" path="res://scenes/pond/Dialogue.tscn" id="5_y3j0m"]
+[ext_resource type="Texture2D" uid="uid://n72qj020gq18" path="res://assets/pond/PondBackUp5Dialogue.png" id="6_mw25s"]
+[ext_resource type="Texture2D" uid="uid://cqlsa2guersr7" path="res://assets/pond/PondBackUp5ClosedMouth12.png" id="8_471xm"]
+[ext_resource type="Texture2D" uid="uid://b5ib5du7crrxe" path="res://assets/pond/PondBackUp5OpenMouth12.png" id="9_07wnp"]
+[ext_resource type="PackedScene" uid="uid://2d51dva70unu" path="res://scenes/player/upgrade_system/UpgradeTree.tscn" id="10_klclm"]
+[ext_resource type="Texture2D" uid="uid://wwoht3y0cpnp" path="res://assets/Background/Grass.png" id="11_bgqqn"]
+[ext_resource type="Texture2D" uid="uid://ulqixo7iauae" path="res://assets/kenney_ui-pack-space-expansion/PNG/Blue/Double/bar_round_gloss_small.png" id="15_pjgw2"]
+[ext_resource type="Texture2D" uid="uid://du87uu8v0o0gg" path="res://assets/kenney_ui-pack-space-expansion/PNG/Yellow/Double/bar_round_gloss_small.png" id="16_mwix2"]
+[ext_resource type="Script" uid="uid://der0jjnljfw0x" path="res://scenes/progressbar/progress_bar.gd" id="17_pjgw2"]
+[ext_resource type="FontFile" uid="uid://dyb05bv33g8kk" path="res://assets/kenney_ui-pack-space-expansion/Font/Kenney Future.ttf" id="18_mwix2"]
+
+[sub_resource type="Resource" id="Resource_ep3ys"]
+script = ExtResource("3_ep3ys")
+lifetime_sugar = 50
+max_count = 3
+metadata/_custom_type_script = "uid://qrlwhy0m37tv"
+
+[sub_resource type="Resource" id="Resource_awrux"]
+script = ExtResource("3_ep3ys")
+lifetime_sugar = 100
+max_count = 6
+metadata/_custom_type_script = "uid://qrlwhy0m37tv"
+
+[sub_resource type="Resource" id="Resource_v03sn"]
+script = ExtResource("3_ep3ys")
+lifetime_sugar = 150
+metadata/_custom_type_script = "uid://qrlwhy0m37tv"
+
+[sub_resource type="Resource" id="Resource_3c7fm"]
+script = ExtResource("3_ep3ys")
+lifetime_sugar = 1000
+max_count = 3
+metadata/_custom_type_script = "uid://qrlwhy0m37tv"
+
+[sub_resource type="Resource" id="Resource_rpoj5"]
+script = ExtResource("5_b5spy")
+text = "Ok"
+target_line_idx = 1
+is_quit = true
+metadata/_custom_type_script = "uid://csdvm53u1kv2y"
+
+[sub_resource type="Resource" id="Resource_lq07f"]
+script = ExtResource("4_kk2rg")
+choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_rpoj5")])
+character = ExtResource("6_mw25s")
+metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
+
+[sub_resource type="Resource" id="Resource_mw25s"]
+script = ExtResource("5_b5spy")
+text = "Ok"
+target_line_idx = 2
+metadata/_custom_type_script = "uid://csdvm53u1kv2y"
+
+[sub_resource type="Resource" id="Resource_utbpp"]
+script = ExtResource("4_kk2rg")
+choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_mw25s")])
+character = ExtResource("6_mw25s")
+text = "hi,I assigned you to feed me sugar cubes,press left click to catch sugar cubes and press left click to feed them to me,you can  press tab to bring up the upgrade tree and make yourself more efficient,hover over an upgrade to read their description"
+metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
+
+[sub_resource type="Resource" id="Resource_bgqqn"]
+script = ExtResource("5_b5spy")
+text = "Ok"
+target_line_idx = 3
+metadata/_custom_type_script = "uid://csdvm53u1kv2y"
+
+[sub_resource type="Resource" id="Resource_n2edi"]
+script = ExtResource("4_kk2rg")
+choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_bgqqn")])
+character = ExtResource("6_mw25s")
+text = "The Lily pads can get quite Aggressive ..."
+metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
+
+[sub_resource type="Resource" id="Resource_hodox"]
+script = ExtResource("5_b5spy")
+text = "ok"
+target_line_idx = 4
+metadata/_custom_type_script = "uid://csdvm53u1kv2y"
+
+[sub_resource type="Resource" id="Resource_w7b43"]
+script = ExtResource("4_kk2rg")
+choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_hodox")])
+character = ExtResource("6_mw25s")
+text = "Sugar thieves can sense wealth...press SPACE BAR to parry them and get on a sugar rush"
+metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
+
+[sub_resource type="Resource" id="Resource_00h32"]
+script = ExtResource("5_b5spy")
+text = "Noted."
+target_line_idx = 5
+metadata/_custom_type_script = "uid://csdvm53u1kv2y"
+
+[sub_resource type="Resource" id="Resource_s6hx1"]
+script = ExtResource("4_kk2rg")
+choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_00h32")])
+character = ExtResource("6_mw25s")
+text = "Don't forget to save your game by pressing the saving Icon on the bottom right of the screen!"
+metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
+
+[sub_resource type="Resource" id="Resource_qck34"]
+script = ExtResource("5_b5spy")
+text = "I will."
+is_quit = true
+metadata/_custom_type_script = "uid://csdvm53u1kv2y"
+
+[sub_resource type="Resource" id="Resource_wfamp"]
+script = ExtResource("4_kk2rg")
+choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_qck34")])
+character = ExtResource("6_mw25s")
+text = "Go get them spoon."
+metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ytjxm"]
+animations = [{
+"frames": [],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_471xm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_07wnp")
+}],
+"loop": 0,
+"name": &"pond_animation",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_54q7f"]
+radius = 613.01306
+
+[node name="game_scene" type="Node2D" unique_id=435620856]
+script = ExtResource("1_utbpp")
+save_point_offset = Vector2(3000, 1500)
+save_point_radius = 200.0
+save_point_art = ExtResource("2_klclm")
+lilypad_spawn_interval = 1.5
+lilypad_tiers = Array[ExtResource("3_ep3ys")]([SubResource("Resource_ep3ys"), SubResource("Resource_awrux")])
+stealer_tiers = Array[ExtResource("3_ep3ys")]([SubResource("Resource_v03sn"), SubResource("Resource_3c7fm")])
+lifetime_sugars_for_lilypad_spawning = 50
+lifetime_sugars_for_stealer_spawning = 150
+dash_icon = ExtResource("3_07wnp")
+dash_icon_margin = Vector2(45.125, 800)
+metadata/_edit_vertical_guides_ = [-29857.0]
+
+[node name="Grass2" type="Sprite2D" parent="." unique_id=1871963794]
+position = Vector2(112.499725, 183.50009)
+scale = Vector2(3.8196867, 3.5857947)
+texture = ExtResource("4_u18gn")
+
+[node name="player" parent="." unique_id=1783237340 instance=ExtResource("1_w5aja")]
+friction = 1000.0
+turn_boost = 3.0
+turn_speed = 22.0
+swing_arc_deg = 110.0
+swing_windup = 0.04
+swing_sweep = 0.07
+swing_recover = 0.12
+swing_lunge_speed = 900.0
+swing_lunge_time = 0.1
+swing_cooldown = 0.0
+reach_arc_deg = 155.0
+
+[node name="pond" type="Area2D" parent="." unique_id=1624306363]
+position = Vector2(-20, 61)
+scale = Vector2(1.265, 1.265)
+script = ExtResource("3_rurhu")
+lines = Array[ExtResource("4_kk2rg")]([SubResource("Resource_lq07f"), SubResource("Resource_utbpp"), SubResource("Resource_n2edi"), SubResource("Resource_w7b43"), SubResource("Resource_s6hx1"), SubResource("Resource_wfamp")])
+start_line = 1
+pause_game = true
+combo_bonus_per_cube = 5
+border_radius = 1500.0
+show_border = false
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="pond" unique_id=444968417]
+sprite_frames = SubResource("SpriteFrames_ytjxm")
+animation = &"pond_animation"
+frame_progress = 1.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="pond" unique_id=1374693969]
+position = Vector2(-220, 117)
+shape = SubResource("CircleShape2D_54q7f")
+debug_color = Color(0.9586449, 0, 0.5286592, 0.41960785)
+
+[node name="Illustration202610243" type="Sprite2D" parent="pond" unique_id=630169453]
+z_index = -1
+position = Vector2(28.853973, -59.28868)
+scale = Vector2(6.1098824, 3.4355733)
+
+[node name="Grass" type="Sprite2D" parent="pond" unique_id=2106886616]
+z_index = -1
+position = Vector2(-112.25297, -237.15416)
+texture = ExtResource("11_bgqqn")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1295166646]
+
+[node name="UpgradeTree" parent="CanvasLayer" unique_id=1031037791 instance=ExtResource("10_klclm")]
+
+[node name="Dialog" parent="CanvasLayer" unique_id=1292115522 instance=ExtResource("5_y3j0m")]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1810212279]
+zoom = Vector2(0.25, 0.25)
+
+[node name="border" type="StaticBody2D" parent="." unique_id=667454731]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="border" unique_id=556133342]
+polygon = PackedVector2Array(-3828, 2167, 3855, 2146, 3856, -2151, -3844, -2137, -3873, 2320, -4133, 2305, -4176, -2367, 4332, -2411, 4462, 2954, -3873, 2752)
+
+[node name="ProgressBar" type="TextureProgressBar" parent="." unique_id=1043718019]
+z_index = 10
+texture_filter = 1
+offset_left = 2124.0
+offset_top = -1859.0
+offset_right = 2316.0
+offset_bottom = -1827.0
+scale = Vector2(7.5, 7.5)
+max_value = 5000.0
+texture_under = ExtResource("15_pjgw2")
+texture_progress = ExtResource("16_mwix2")
+script = ExtResource("17_pjgw2")
+
+[node name="Label" type="Label" parent="ProgressBar" unique_id=14163519]
+layout_mode = 0
+offset_left = 20.800003
+offset_top = 6.0
+offset_right = 171.8
+offset_bottom = 55.0
+theme_override_fonts/font = ExtResource("18_mwix2")
+text = "temperature
+"
+
+[editable path="player"]

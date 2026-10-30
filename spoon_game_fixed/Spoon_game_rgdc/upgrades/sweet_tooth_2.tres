@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeResource" format=3 uid="uid://duh8aim30m1ym"]
+
+[ext_resource type="Script" uid="uid://xvwmocnbawp6" path="res://scenes/player/upgrade_system/upgrade_resource.gd" id="1_s"]
+[ext_resource type="Resource" uid="uid://ducj7b2em0ruc" path="res://upgrades/sweet_tooth.tres" id="2_p"]
+
+[resource]
+script = ExtResource("1_s")
+id = "sweet_tooth_2"
+title = "Sweeter Tooth"
+description = "Every cube you feed is worth +3 more sugar"
+stat_to_upgrade = 3
+increment_value = 2.0
+resource_costs = {
+"sugar": 100
+}
+prerequisites = Array[ExtResource("1_s")]([ExtResource("2_p")])
+tier = 1
