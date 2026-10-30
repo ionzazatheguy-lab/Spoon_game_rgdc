@@ -53,8 +53,9 @@ fresh_time = 5.0
 material = ExtResource("3_v6h3x")
 scale = Vector2(1.31, 1.31)
 sprite_frames = SubResource("SpriteFrames_sugar")
-animation = &"scared"
+animation = &"idle"
 autoplay = "idle"
+frame_progress = 0.6511972
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=914024584]
 position = Vector2(3, -13)
