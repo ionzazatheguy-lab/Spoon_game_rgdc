@@ -3,6 +3,9 @@ extends Node
 
 signal upgrade_unlocked(upgrade: UpgradeResource)
 signal resources_changed
+## Emitted when everything earned is wiped or reloaded (new game, load). Anything that
+## shows progress (the spoon's skin, HUD...) should refresh itself from this.
+signal progress_reset
 
 const SAVE_PATH := "user://savegame.json"   # works on desktop AND in the itch.io web build
 const SAVE_VERSION := 1
@@ -79,6 +82,24 @@ func reset_progress() -> void:
 	lifetime_resources = { "sugar": 0 }
 	unlocked_upgrade_ids.clear()
 	resources_changed.emit()
+	progress_reset.emit()
+
+
+## The upgrade ids stored in the save file on disk (empty if there is no save).
+## The main menu uses this so its spoon matches what Continue would load.
+func saved_upgrade_ids() -> Dictionary:
+	var ids := {}
+	if not has_save():
+		return ids
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return ids
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(parsed) == TYPE_DICTIONARY:
+		for id in parsed.get("upgrades", []):
+			ids[str(id)] = true
+	return ids
 
 
 func save_game() -> bool:
@@ -121,6 +142,7 @@ func load_game() -> bool:
 		lifetime_resources[k] = int(saved_lifetime[k])
 
 	unlocked_upgrade_ids.clear()
+	progress_reset.emit()   # drops anything left over from a previous run before the save is applied
 	for id in parsed.get("upgrades", []):
 		var u: UpgradeResource = _catalog.get(id)
 		if u == null:

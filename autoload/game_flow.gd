@@ -32,6 +32,13 @@ func _ready() -> void:
 	layer.add_child(_fade)
 
 
+## True while a scene change (fade out -> switch -> fade in) is running.
+## Anything that wants to leave a scene should check this first: go() ignores
+## calls made while busy, so a "skip" pressed mid-fade would otherwise be lost.
+func is_busy() -> bool:
+	return _busy
+
+
 ## Fades to black, switches scene, fades back in.
 func go(path: String) -> void:
 	if _busy:

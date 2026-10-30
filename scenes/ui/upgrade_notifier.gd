@@ -205,6 +205,8 @@ func _show_toast() -> void:
 		_sfx_player.stream = notification_sound
 		_sfx_player.volume_db = sound_volume_db
 		_sfx_player.play()
+	else:
+		AudioManager.play("upgrade_notification", sound_volume_db)
 
 	_toast.visible = true
 	_toast.modulate.a = 0.0

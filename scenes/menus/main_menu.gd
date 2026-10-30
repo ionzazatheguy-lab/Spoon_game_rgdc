@@ -35,6 +35,12 @@ func _ready() -> void:
 	# If the opening scene music is still playing, let it finish: the main theme starts right after it.
 	AudioManager.play_music(music_track, true)
 
+	# The menu spoon is a real player node. It must show what the SAVE FILE holds (plain spoon if
+	# there is none), not whatever the last run left behind in the UpgradeManager.
+	var menu_spoon := get_node_or_null("player")
+	if menu_spoon != null and menu_spoon.has_method("preview_skin"):
+		menu_spoon.preview_skin(UpgradeManager.saved_upgrade_ids())
+
 	_build_background()
 	_build_ambient_particles()
 	_build_menu_card()

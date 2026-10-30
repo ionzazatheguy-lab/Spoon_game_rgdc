@@ -62,7 +62,8 @@ func _ready() -> void:
 		return
 	_build_hud()
 	_build_save_point()
-	UpgradeManager.load_game()   # continues from the last save, if there is one
+	if not UpgradeManager.load_game():   # continues from the last save, if there is one
+		UpgradeManager.reset_progress()  # no save: start clean instead of keeping the last run's upgrades
 	await get_tree().process_frame
 	pond.talk()
 

@@ -56,6 +56,9 @@ const PARRY_FX := preload("res://scenes/player/parry_fx.gd")
 var _flip_offset := 0.0
 var _flipping := false
 var _parry_fx: Node
+var _base_skin: Texture2D
+## If set (the main menu does this), the skin is picked from these ids instead of the live run.
+var skin_ids_override: Variant = null
 var _upgrade_sfx_enabled := false   # off while the game loads, so loading a save doesn't play upgrade sounds
 
 signal sugar_rush_changed(stacks: int)
@@ -121,7 +124,11 @@ func _ready() -> void:
 	print(ProjectSettings.globalize_path("user://"))
 	stats = stats.duplicate()
 	UpgradeManager.player_stats = stats
+	_base_skin = sprite.texture   # the plain spoon, so we can go back to it
+	if get_parent() is Control:   # the decorative spoon on the main menu: mirror the save file, not the last run
+		skin_ids_override = UpgradeManager.saved_upgrade_ids()
 	UpgradeManager.upgrade_unlocked.connect(_refresh_stats)
+	UpgradeManager.progress_reset.connect(_refresh_stats)   # new game / load: skin must follow
 	_refresh_stats()
 	_sprites.append(sprite)
 	for s in _sprites:
@@ -638,20 +645,30 @@ func _draw() -> void:
 	draw_line(tip + f * (r - reach_mark_length * 0.5), tip + f * (r + reach_mark_length * 0.5),
 		reach_mark, reach_mark_width, true)
 
-## Picks the sprite for the highest capacity upgrade you own.
+## Picks the sprite for the highest capacity upgrade you own - or the plain spoon if none.
 func _update_skin() -> void:
-	var tex: Texture2D = null
-	if UpgradeManager.unlocked_upgrade_ids.has("capacity_3") and skin_capacity_3:
+	var ids: Dictionary = skin_ids_override if skin_ids_override is Dictionary else UpgradeManager.unlocked_upgrade_ids
+	var tex: Texture2D = _base_skin
+	if ids.has("capacity_3") and skin_capacity_3:
 		tex = skin_capacity_3
-	elif UpgradeManager.unlocked_upgrade_ids.has("capacity_2") and skin_capacity_2:
+	elif ids.has("capacity_2") and skin_capacity_2:
 		tex = skin_capacity_2
-	elif UpgradeManager.unlocked_upgrade_ids.has("capacity_1") and skin_capacity_1:
+	elif ids.has("capacity_1") and skin_capacity_1:
 		tex = skin_capacity_1
-	if tex != null:
-		sprite.texture = tex
+	if tex == null or tex == sprite.texture:
+		return
+	var upgraded := tex != _base_skin
+	sprite.texture = tex
+	if upgraded:
 		pop(0.3)   # a little squash and stretch so the change feels good
 		star_pop.restart()
 		star_pop.emitting = true
+
+
+## Shows the skin for a given set of upgrade ids without touching the run (main menu preview).
+func preview_skin(ids: Dictionary) -> void:
+	skin_ids_override = ids
+	_update_skin()
 		
 
 func _update_rush_rainbow(delta: float) -> void:

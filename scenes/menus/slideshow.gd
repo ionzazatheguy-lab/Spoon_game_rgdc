@@ -175,6 +175,8 @@ void fragment() {
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _finished or event.is_echo():
+		return
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode == KEY_X):
 		_skip_all = true
 		_advance = true

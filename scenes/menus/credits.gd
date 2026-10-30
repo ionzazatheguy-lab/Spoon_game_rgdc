@@ -66,17 +66,22 @@ func _process(delta: float) -> void:
 		return
 	var fast := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_key_pressed(KEY_SPACE)
 	_scroll.scroll_vertical += int(scroll_speed * (fast_multiplier if fast else 1.0) * delta + 0.5)
-	if _scroll.scroll_vertical >= _content.size.y - _scroll.size.y:
+	if _scroll.scroll_vertical >= _content.size.y - _scroll.size.y and not GameFlow.is_busy():
 		_finish()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	# Ignore key-repeat (holding Esc to skip the slideshow would otherwise skip these too).
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		_finish()
 
 
 func _finish() -> void:
 	if _done:
+		return
+	# A scene fade is still running (e.g. we just arrived from the skipped slideshow):
+	# GameFlow would ignore the request, so don't mark ourselves done - try again next time.
+	if GameFlow.is_busy():
 		return
 	_done = true
 	GameFlow.to_menu()

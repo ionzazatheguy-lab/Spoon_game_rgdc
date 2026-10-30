@@ -245,6 +245,17 @@ func _cost_text(u: UpgradeResource) -> String:
 	return "Cost: " + ", ".join(parts)
 
 
+## Every upgrade the player could buy right now (enough sugar, prerequisites owned, its tab open).
+## The upgrade notifier uses this to tell the player something is waiting.
+func affordable_upgrades() -> Array[UpgradeResource]:
+	var out: Array[UpgradeResource] = []
+	for u in upgrades:
+		if _tab_unlocked(u.tab) and _is_visible_in_tree(u) \
+				and UpgradeManager.can_unlock(u, UpgradeManager.resources):
+			out.append(u)
+	return out
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_TAB:
