@@ -20,6 +20,8 @@ signal stats_changed
 @export_group("Economy")
 @export var sugar_per_cube_bonus: int = 0         # Sweet Tooth: extra sugar for every cube fed
 @export var spawn_rate_mult: float = 1.0          # Sugar Bloom: 1.5 = cubes appear 50% faster
+@export var magnet_radius: float = 0.0            # Magnetic Field: cubes this close to the spoon are pulled in (0 = off)
+@export var golden_cube_chance: float = 0.0       # Golden Sugar: 0.15 = 15% of new cubes spawn golden
 
 
 func apply_upgrade(upgrade: UpgradeResource) -> void:
@@ -54,5 +56,9 @@ func apply_upgrade(upgrade: UpgradeResource) -> void:
 			sugar_per_cube_bonus += int(value)
 		UpgradeResource.StatType.SPAWN_RATE:
 			spawn_rate_mult *= 1.0 + value / 100.0
+		UpgradeResource.StatType.MAGNETIC_FIELD:
+			magnet_radius += value
+		UpgradeResource.StatType.GOLDEN_SUGAR:
+			golden_cube_chance = clampf(golden_cube_chance + value / 100.0, 0.0, 1.0)
 
 	stats_changed.emit()

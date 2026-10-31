@@ -8,7 +8,7 @@
 radius = 168.02678
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ytjxm"]
-radius = 324.1543
+radius = 270.0
 
 [node name="stealer" type="Area2D" unique_id=423989235 groups=["stealer"]]
 z_index = 3

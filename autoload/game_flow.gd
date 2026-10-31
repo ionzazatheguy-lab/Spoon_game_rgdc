@@ -76,8 +76,15 @@ func to_menu() -> void:
 
 
 func end_game() -> void:
+	# The ending plays once per run. After it, "Continue" returns to the game with everything kept,
+	# so finishing never locks the save and the player can keep going (e.g. the Advanced tab).
+	if UpgradeManager.ending_seen:
+		return
+	UpgradeManager.ending_seen = true
+	UpgradeManager.save_game()   # keep everything earned, marked as finished
+	while _busy:                 # a scene fade may still be running: wait for it instead of losing the ending
+		await get_tree().process_frame
 	go(ENDING)
-
 
 func show_credits() -> void:
 	go(CREDITS)

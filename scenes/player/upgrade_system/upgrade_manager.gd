@@ -15,6 +15,12 @@ var unlocked_upgrade_ids: Dictionary = {}
 var resources: Dictionary = { "sugar": 0 }
 ## Everything ever gained. Spending doesn't lower it. The second upgrade tab unlocks from this.
 var lifetime_resources: Dictionary = { "sugar": 0 }
+## True once this run has reached the ending. It is stored in the save file, so the ending plays
+## ONCE and "Continue" afterwards puts you back in the game instead of replaying it.
+var ending_seen := false
+## Saves written before `ending_seen` existed: if they are already past this much sugar, the
+## player did finish the game, so they count as "seen" too (otherwise they'd be stuck in a loop).
+const LEGACY_GOAL_SUGAR := 1000
 var _catalog: Dictionary = {}   # id -> UpgradeResource, filled by the upgrade tree
 
 
@@ -80,6 +86,7 @@ func delete_save() -> void:
 func reset_progress() -> void:
 	resources = { "sugar": 0 }
 	lifetime_resources = { "sugar": 0 }
+	ending_seen = false
 	unlocked_upgrade_ids.clear()
 	resources_changed.emit()
 	progress_reset.emit()
@@ -107,6 +114,7 @@ func save_game() -> bool:
 		"version": SAVE_VERSION,
 		"resources": resources,
 		"lifetime_resources": lifetime_resources,
+		"ending_seen": ending_seen,
 		"upgrades": unlocked_upgrade_ids.keys(),   # keeps purchase order
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -140,6 +148,10 @@ func load_game() -> bool:
 	var saved_lifetime: Dictionary = parsed.get("lifetime_resources", {})
 	for k in saved_lifetime:
 		lifetime_resources[k] = int(saved_lifetime[k])
+
+	ending_seen = bool(parsed.get("ending_seen", false))
+	if not parsed.has("ending_seen") and sugar_earned() >= LEGACY_GOAL_SUGAR:
+		ending_seen = true   # an old save from after the finish: don't replay the ending
 
 	unlocked_upgrade_ids.clear()
 	progress_reset.emit()   # drops anything left over from a previous run before the save is applied
