@@ -18,7 +18,7 @@ signal dialog_finished
 ## ...but never below this. Anything longer is split into pages with a Next button.
 @export var min_font_size := 32
 @export var chars_per_second := 40.0
-@export var advance_cooldown_after_line := 2.0  # seconds before the player can advance after a line finishes
+@export var advance_cooldown_after_line := 0.0 # seconds before the player can advance after a line finishes
 
 var _item: DialogueItem_step_1
 var _pages: Array[String] = []
