@@ -145,7 +145,9 @@ func try_feed(player: Node) -> bool:
 	var base_total := 0
 
 	for cube in cubes:
-		base_total += cube.value_for(sugar_per_cube) \
+		# include_rush = false: the Sugar Rush is applied once, just below (it used to be counted
+		# here AND below, so a x4 rush paid x16).
+		base_total += cube.value_for(sugar_per_cube, false) \
 			+ player.stats.sugar_per_cube_bonus
 
 		cube.deliver_to(mouth_position())

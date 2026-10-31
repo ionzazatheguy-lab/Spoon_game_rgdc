@@ -154,32 +154,6 @@ func _build_menu_card() -> void:
 	margin.add_theme_constant_override("margin_bottom", 60)
 	add_child(margin)
 
-
-	_buttons = VBoxContainer.new()
-	_buttons.add_theme_constant_override("separation", 14)
-	main_vbox.add_child(_buttons)
-
-	var has_save: bool = UpgradeManager.has_save()
-	var first: Button
-	
-	# FIXED: Continue button calls GameFlow.continue_game() which loads the save data
-	if has_save:
-		first = _make_slick_button("Continue", GameFlow.continue_game, true)
-		_buttons.add_child(first)
-		var ng := _make_slick_button("New Game", Callable(), false)
-		UiStyle.two_step(ng, "Delete save? Press again", GameFlow.new_game)
-		_buttons.add_child(ng)
-	else:
-		first = _make_slick_button("Play", GameFlow.new_game, true)
-		_buttons.add_child(first)
-
-	_settings_btn = _make_slick_button("Settings", _open_settings, false)
-	_buttons.add_child(_settings_btn)
-
-	if not OS.has_feature("web"):
-		_buttons.add_child(_make_slick_button("Quit", GameFlow.quit, false))
-
-	first.grab_focus()
 	var center_v := CenterContainer.new()
 	margin.add_child(center_v)
 
@@ -205,9 +179,8 @@ func _build_menu_card() -> void:
 	main_vbox.add_theme_constant_override("separation", 12)
 	_menu_card.add_child(main_vbox)
 
-	
 	var title_holder := Control.new()
-	title_holder.custom_minimum_size = Vector2(0, 56) # Reduced height from 76 to 56
+	title_holder.custom_minimum_size = Vector2(0, 56)
 	main_vbox.add_child(title_holder)
 
 	if logo != null:
@@ -219,7 +192,6 @@ func _build_menu_card() -> void:
 		title_holder.add_child(l)
 		_title_node = l
 	else:
-		# Pass title_font_size here AND force-override it so it fits inside the card
 		var title_lbl := UiStyle.title(game_title, title_font_size)
 		title_lbl.add_theme_font_size_override("font_size", title_font_size)
 		title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -230,6 +202,7 @@ func _build_menu_card() -> void:
 			title_lbl.add_theme_font_override("font", _title_font)
 		title_holder.add_child(title_lbl)
 		_title_node = title_lbl
+
 	if not game_subtitle.is_empty():
 		var sub := Label.new()
 		sub.text = game_subtitle
@@ -254,6 +227,7 @@ func _build_menu_card() -> void:
 
 	var has_save: bool = UpgradeManager.has_save()
 	var first: Button
+	
 	if has_save:
 		first = _make_slick_button("Continue", GameFlow.continue_game, true)
 		_buttons.add_child(first)

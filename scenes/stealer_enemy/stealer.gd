@@ -24,7 +24,7 @@ enum State { WARNING, LAUNCHED, PARRIED }
 @export var icon_ahead_offset := 120.0  # icon distance ahead of the enemy if it's already on screen
 ## Space pressed up to this many seconds BEFORE the enemy reaches the parry zone still counts
 ## (so a slightly early press is not thrown away).
-@export var parry_buffer := 0.15
+@export var parry_buffer := 0.10
 
 var state := State.WARNING
 var direction := Vector2.RIGHT

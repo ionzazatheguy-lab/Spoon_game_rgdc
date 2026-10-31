@@ -64,7 +64,7 @@ var _upgrade_sfx_enabled := false   # off while the game loads, so loading a sav
 signal sugar_rush_changed(stacks: int)
 
 @export_group("Sugar Rush")
-@export var rush_duration := 6.0               # seconds each stack lasts
+@export var rush_duration := 5.0               # seconds each stack lasts (was 6)
 @export var rush_max_stacks := 5
 @export var rush_value_bonus_per_stack := 0.5  # +50% sugar per cube, per stack
 @export var rush_refresh_when_maxed := true    # parry at max stacks resets the oldest stack
@@ -277,6 +277,11 @@ func _update_pickup_highlight() -> void:
 	_highlighted = want
 	if _highlighted != null:
 		_highlighted.set_highlight(true)
+
+
+## True while the spoon can still hold another cube.
+func has_free_slot() -> bool:
+	return carried_cubes().size() < sugar_holding_capacity
 
 
 ## Sugar cubes currently following the spoon.
