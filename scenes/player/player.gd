@@ -215,7 +215,7 @@ func _start_swing() -> void:
 	_swinging = true
 	_sweep_active = false
 	_lunge_dir = facing()
-	
+	AudioManager.play("swing")
 	# Grab immediately if a cube is already in range when E is pressed
 	_try_grab_cube()
 

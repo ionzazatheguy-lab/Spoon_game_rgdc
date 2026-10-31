@@ -15,15 +15,13 @@
 [ext_resource type="Texture2D" uid="uid://b5ib5du7crrxe" path="res://assets/pond/PondBackUp5OpenMouth12.png" id="9_07wnp"]
 [ext_resource type="PackedScene" uid="uid://2d51dva70unu" path="res://scenes/player/upgrade_system/UpgradeTree.tscn" id="10_klclm"]
 [ext_resource type="Texture2D" uid="uid://wwoht3y0cpnp" path="res://assets/Background/Grass.png" id="11_bgqqn"]
-[ext_resource type="Texture2D" uid="uid://ulqixo7iauae" path="res://assets/kenney_ui-pack-space-expansion/PNG/Blue/Double/bar_round_gloss_small.png" id="15_pjgw2"]
 [ext_resource type="Script" uid="uid://dyrifmqsrinft" path="res://scenes/ui/upgrade_notifier.gd" id="16_awrux"]
-[ext_resource type="Texture2D" uid="uid://cn8yhbauhxjj5" path="res://assets/UI/Illustration_20261029.png" id="16_ep3ys"]
-[ext_resource type="Texture2D" uid="uid://du87uu8v0o0gg" path="res://assets/kenney_ui-pack-space-expansion/PNG/Yellow/Double/bar_round_gloss_small.png" id="16_mwix2"]
-[ext_resource type="Texture2D" uid="uid://de5ctrqmfd8ru" path="res://assets/UI/Illustration_20261029_1.png" id="17_awrux"]
 [ext_resource type="Script" uid="uid://der0jjnljfw0x" path="res://scenes/progressbar/progress_bar.gd" id="17_pjgw2"]
 [ext_resource type="AudioStream" uid="uid://xooyfr02yc1w" path="res://scenes/ui/Notification.wav" id="17_v03sn"]
-[ext_resource type="FontFile" uid="uid://dyb05bv33g8kk" path="res://assets/kenney_ui-pack-space-expansion/Font/Kenney Future.ttf" id="18_mwix2"]
-[ext_resource type="AudioStream" uid="uid://cg1pjiglyf02q" path="res://assets/audio/music/Main_theme_loop.wav" id="20_awrux"]
+[ext_resource type="Texture2D" uid="uid://i6lt7yi1bj58" path="res://assets/pond/Cold.png" id="18_w7b43"]
+[ext_resource type="Texture2D" uid="uid://dmklde434px1o" path="res://assets/pond/Over.png" id="19_w7b43"]
+[ext_resource type="Texture2D" uid="uid://cftcv3tf48skp" path="res://assets/UI/Warmth.png" id="20_w7b43"]
+[ext_resource type="FontFile" uid="uid://c440yx8dyp7yd" path="res://assets/pond/Fraunces-Italic-VariableFont_SOFT,WONK,opsz,wght.ttf" id="22_w7b43"]
 
 [sub_resource type="Resource" id="Resource_ep3ys"]
 script = ExtResource("3_ep3ys")
@@ -123,7 +121,7 @@ metadata/_custom_type_script = "uid://csdvm53u1kv2y"
 script = ExtResource("4_kk2rg")
 choices = Array[ExtResource("5_b5spy")]([SubResource("Resource_qck34")])
 character = ExtResource("6_mw25s")
-text = "Go get them spoon."
+text = "The Temperature bar on the top right indicates how cold atlantis is...bring back the warmth and go get them, spoon."
 metadata/_custom_type_script = "uid://dhf7qht4ovlrp"
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ytjxm"]
@@ -147,6 +145,12 @@ animations = [{
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_54q7f"]
 radius = 613.01306
+
+[sub_resource type="LabelSettings" id="LabelSettings_bqana"]
+font = ExtResource("22_w7b43")
+font_size = 114
+font_color = Color(0, 0, 0, 1)
+outline_color = Color(1, 1, 0, 1)
 
 [node name="game_scene" type="Node2D" unique_id=435620856]
 script = ExtResource("1_utbpp")
@@ -192,6 +196,7 @@ border_radius = 1500.0
 show_border = false
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="pond" unique_id=444968417]
+position = Vector2(26.877472, 4.743083)
 sprite_frames = SubResource("SpriteFrames_ytjxm")
 animation = &"pond_animation"
 frame_progress = 1.0
@@ -217,7 +222,6 @@ texture = ExtResource("11_bgqqn")
 tab_names = ["Upgrades", "Advanced"]
 
 [node name="Dialog" parent="CanvasLayer" unique_id=1292115522 instance=ExtResource("5_y3j0m")]
-visible = false
 
 [node name="UpgradeNotifier" type="Control" parent="CanvasLayer" unique_id=682307235]
 layout_mode = 3
@@ -241,31 +245,27 @@ polygon = PackedVector2Array(-3828, 2167, 3855, 2146, 3856, -2151, -3844, -2137,
 
 [node name="ProgressBar" type="TextureProgressBar" parent="." unique_id=1043718019]
 z_index = 10
-texture_filter = 1
 offset_left = 2456.0
 offset_top = -1859.0
 offset_right = 3456.0
 offset_bottom = -859.0
+scale = Vector2(1.82, 1.82)
 max_value = 1000.0
 fill_mode = 3
-texture_under = ExtResource("16_ep3ys")
-texture_over = ExtResource("16_ep3ys")
-texture_progress = ExtResource("17_awrux")
-tint_under = Color(0, 0, 0, 1)
-tint_over = Color(0, 0, 0, 1)
+texture_under = ExtResource("18_w7b43")
+texture_over = ExtResource("19_w7b43")
+texture_progress = ExtResource("20_w7b43")
 script = ExtResource("17_pjgw2")
 
-[node name="Label" type="Label" parent="ProgressBar" unique_id=14163519]
+[node name="Label" type="Label" parent="ProgressBar" unique_id=1773965627]
 layout_mode = 0
-offset_left = 20.800003
-offset_top = 6.0
-offset_right = 171.8
-offset_bottom = 55.0
-theme_override_fonts/font = ExtResource("18_mwix2")
-text = "temperature
-"
+offset_left = -121.428566
+offset_top = -87.36263
+offset_right = 690.5714
+offset_bottom = 87.63737
+text = "Temperature"
+label_settings = SubResource("LabelSettings_bqana")
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1943611665]
-stream = ExtResource("20_awrux")
 
 [editable path="player"]

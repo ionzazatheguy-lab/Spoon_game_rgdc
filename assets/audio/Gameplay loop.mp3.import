@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://hbqag8u7yb50"
+path="res://.godot/imported/Gameplay loop.mp3-871d36394419eb472c15ca3a9939e141.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/Gameplay loop.mp3"
+dest_files=["res://.godot/imported/Gameplay loop.mp3-871d36394419eb472c15ca3a9939e141.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
