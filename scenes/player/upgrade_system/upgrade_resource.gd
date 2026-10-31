@@ -31,7 +31,7 @@ enum StatType {
 
 
 @export_group("Costs & Dependencies")
-@export var resource_costs: Dictionary = { "gold": 10 }
+@export var resource_costs: Dictionary = { "Sugar": 10 }
 @export var prerequisites: Array[UpgradeResource] = [] # Required prior upgrades
 
 @export_group("Tree Layout")

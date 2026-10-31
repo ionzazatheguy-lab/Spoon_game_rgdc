@@ -1,8 +1,8 @@
 extends Node
 ## Plays sound effects (with random variations) and music.
 ##
-##   AudioManager.play("dash")              # random variation, random pitch
-##   AudioManager.play_music("game")        # fades the old track out, the new one in
+##   AudioManager.play("dash")               # random variation, random pitch
+##   AudioManager.play_music("game")         # fades the old track out, the new one in
 ##   AudioManager.fade_out_music()
 ##
 ## To add a sound: add one line to _define_sounds() below and drop the files in
@@ -45,7 +45,10 @@ func _define_sounds() -> void:
 	# dash_1.wav, dash_2.wav, dash_3.wav in the SFX folder.
 	_add_sfx("dash",     _numbered("dash", 3),     0.06)
 	_add_sfx("catch",    _numbered("catch", 3),    0.10)
-	_add_sfx("swing",    _numbered("swing", 3),    0.08)
+	
+	# --- Swing variants (Left-click swing sound with random variation) ---
+	_add_sfx("swing",    ["res://assets/audio/Swing.wav", "res://assets/audio/Swing2.wav"], 0.08, 0.0, 80.0)
+
 	_add_sfx("feed",     _numbered("feed", 3),     0.06)
 	_add_sfx("upgrade",  _numbered("upgrade", 1),  0.0)
 	_add_sfx("ui_hover", _numbered("ui_hover", 1), 0.04, -8.0)
@@ -76,7 +79,9 @@ func _define_sounds() -> void:
 	_add_music("menu", MUSIC_DIR + "Main_theme.wav", 0.0,
 		{"loop_file": MUSIC_DIR + "Main_theme_loop.wav", "fade_in": 0.0})
 	_add_music("ending", MUSIC_DIR + "Ending_scene.wav", 0.0, {"fade_in": 0.25})
-	_add_music("game", MUSIC_DIR + "game.ogg")   # no game track yet: silent until you add one
+	
+	# --- Gameplay Music Track ---
+	_add_music("game", "res://assets/audio/Gameplay loop.mp3", 0.0, {"loop": true})
 ## ---------------------------------------------------------------------------
 
 
