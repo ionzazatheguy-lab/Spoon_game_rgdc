@@ -154,6 +154,32 @@ func _build_menu_card() -> void:
 	margin.add_theme_constant_override("margin_bottom", 60)
 	add_child(margin)
 
+
+	_buttons = VBoxContainer.new()
+	_buttons.add_theme_constant_override("separation", 14)
+	main_vbox.add_child(_buttons)
+
+	var has_save: bool = UpgradeManager.has_save()
+	var first: Button
+	
+	# FIXED: Continue button calls GameFlow.continue_game() which loads the save data
+	if has_save:
+		first = _make_slick_button("Continue", GameFlow.continue_game, true)
+		_buttons.add_child(first)
+		var ng := _make_slick_button("New Game", Callable(), false)
+		UiStyle.two_step(ng, "Delete save? Press again", GameFlow.new_game)
+		_buttons.add_child(ng)
+	else:
+		first = _make_slick_button("Play", GameFlow.new_game, true)
+		_buttons.add_child(first)
+
+	_settings_btn = _make_slick_button("Settings", _open_settings, false)
+	_buttons.add_child(_settings_btn)
+
+	if not OS.has_feature("web"):
+		_buttons.add_child(_make_slick_button("Quit", GameFlow.quit, false))
+
+	first.grab_focus()
 	var center_v := CenterContainer.new()
 	margin.add_child(center_v)
 
